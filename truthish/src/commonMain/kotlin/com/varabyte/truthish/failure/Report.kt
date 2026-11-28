@@ -136,11 +136,11 @@ class Details internal constructor(
     private val _items = items.toMutableList()
     private val notes = mutableListOf<String>()
 
-    /** All rows, ending with a single Note row that joins every note added via [addNote], if any. */
+    /** All rows, ending with a single Note row that holds every note added via [addNote], if any. */
     val items: List<Pair<String, Any?>>
         get() {
             if (notes.isEmpty()) return _items
-            val noteText = notes.joinToString("; ").replaceFirstChar { it.uppercase() }
+            val noteText = notes.map { note -> note.replaceFirstChar { it.uppercase() } }.joinAsBlocks()
             return _items + (DetailsFor.NOTE to AnyStringifier(noteText))
         }
 
@@ -148,8 +148,8 @@ class Details internal constructor(
     internal val contexts: Map<String, StringifierContext> = _contexts
 
     /**
-     * Adds a note, which reports show in a single Note row at the end, e.g. "Line endings also differ; expected ends
-     * with a newline but actual doesn't".
+     * Adds a note, which reports show in a single Note row at the end, e.g. "Line endings also differ". Several notes
+     * are listed in that row as bullet points.
      *
      * Write [note] in lowercase; the row capitalizes its first letter. Use this rather than adding a [DetailsFor.NOTE]
      * row directly.
@@ -172,6 +172,24 @@ class Details internal constructor(
     fun add(element: Pair<String, Any?>, context: StringifierContext = StringifierContext.Default) {
         _items.add(element)
         _contexts[element.first] = context
+    }
+}
+
+/**
+ * Joins entries that share one report row, e.g. notes. A single entry is shown as is. Several are each marked with a
+ * leading bullet, and their later lines are indented to line up after it.
+ */
+private fun List<String>.joinAsBlocks(): String {
+    singleOrNull()?.let { return it }
+    return joinToString("\n") { block ->
+        block.lines().withIndex().joinToString("\n") { (index, line) ->
+            when {
+                index == 0 -> "• $line"
+                // Leave blank lines empty instead of filling them with trailing spaces
+                line.isEmpty() -> line
+                else -> "  $line"
+            }
+        }
     }
 }
 

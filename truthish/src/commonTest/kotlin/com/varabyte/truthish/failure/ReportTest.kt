@@ -243,11 +243,28 @@ class ReportTest {
     }
 
     @Test
-    fun notesShareOneRowAtTheEnd() {
+    fun singleNoteHasNoBullet() {
+        val details = Details(listOf("A" to 1))
+        details.addNote("only note")
+
+        assertThat(Report("Summary", details).toString()).isEqualTo(
+            """
+            Summary
+
+            A   : 1
+            Note: Only note
+
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun multiLineNotesStartWithBullets() {
         val details = Details(listOf("A" to 1))
         details.addNote("first note")
         details.add("B" to 2)
-        details.addNote("second note")
+        details.addNote("second note\nwith two lines")
+        details.addNote("third note")
 
         assertThat(Report("Summary", details).toString()).isEqualTo(
             """
@@ -255,7 +272,10 @@ class ReportTest {
 
             A   : 1
             B   : 2
-            Note: First note; second note
+            Note: • First note
+                  • Second note
+                    with two lines
+                  • Third note
 
             """.trimIndent()
         )

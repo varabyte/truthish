@@ -429,7 +429,8 @@ class StringAsserts {
             Diff:   a
                   - B
                   + b
-            Note: Line endings also differ; expected ends with a newline but actual doesn't
+            Note: • Line endings also differ
+                  • Expected ends with a newline but actual doesn't
             """.trimIndent(),
         )
     }
