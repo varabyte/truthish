@@ -192,6 +192,40 @@ class PairingAsserts {
     }
 
     @Test
+    fun pairingByKeyPairsElementsWithEqualKeys() {
+        assertThrows<AssertionError> {
+            assertThat(listOf(User(1, "Ann", 30), User(2, "Bob", 41)))
+                .pairingMismatchesBy { it.id }
+                .containsExactly(User(1, "Ann", 30), User(2, "Bob", 40))
+        }.assertSubstrings(
+            DetailsFor.MISMATCH, "expected User(id=2, name=Bob, age=40)",
+            "but was  User(id=2, name=Bob, age=41)",
+        )
+    }
+
+    @Test
+    fun pairingByKeyNeverPairsNullKeys() {
+        data class Contact(val name: String, val email: String?)
+
+        val e = assertThrows<AssertionError> {
+            assertThat(listOf(Contact("Ann", null)))
+                .pairingMismatchesBy { it.email }
+                .containsExactly(Contact("Annie", null))
+        }
+        assertThat(e.message!!).isEqualTo(
+            """
+            A collection did not contain exactly the expected element(s)
+
+            Expected exactly all elements from: [ Contact(name=Annie, email=null) ]
+            But was                           : [ Contact(name=Ann, email=null) ]
+            Missing                           : [ Contact(name=Annie, email=null) ]
+            Extraneous                        : [ Contact(name=Ann, email=null) ]
+
+            """.trimIndent()
+        )
+    }
+
+    @Test
     fun explanationsFollowCleanPairs() {
         val actual = listOf(User(1, "Ann", 30), User(2, "Bob", 41), User(3, "Cy", 25), User(4, "Diana", 50))
         val expected = listOf(User(1, "Ann", 30), User(2, "Bob", 40), User(3, "Cy", 26), User(4, "Dee", 50))

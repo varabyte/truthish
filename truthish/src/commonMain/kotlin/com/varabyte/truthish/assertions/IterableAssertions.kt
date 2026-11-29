@@ -212,3 +212,21 @@ fun <T, E> IterableSubject<T>.comparingElementsUsing(
  */
 fun <T> IterableSubject<T>.pairingMismatchesWhen(predicate: (actual: T, expected: T) -> Boolean) =
     PairedSubject(asserter.withPairing(predicate))
+
+/**
+ * A convenience method for [pairingMismatchesWhen], when [key] is the same for both expected and actual values.
+ *
+ * For example:
+ * ```
+ * pairingMismatchesWhen { actual, expected -> actual.id == expected.id }
+ * ```
+ *
+ * can be simplified to:
+ * ```
+ * pairingMismatchesBy { it.id }
+ * ```
+ *
+ * Elements whose key is `null` are never paired.
+ */
+fun <T> IterableSubject<T>.pairingMismatchesBy(key: (T) -> Any?) =
+    pairingMismatchesWhen { actual, expected -> key(actual)?.let { it == key(expected) } ?: false }
