@@ -9,15 +9,35 @@ class PairingAsserts {
     data class User(val id: Int, val name: String, val age: Int)
 
     @Test
-    fun pairingDoesNotAffectPassingChecks() {
-        val users = listOf(User(1, "Ann", 30), User(2, "Bob", 40))
-        val subject = assertThat(users).pairingMismatchesWhen { actual, expected -> actual.id == expected.id }
+    fun pairingIsSkippedWhenChecksPass() {
+        val subject = assertThat(listOf(User(1, "Ann", 30), User(2, "Bob", 40)))
+            .pairingMismatchesWhen { _, _ -> fail("should not be called") }
 
         subject.containsExactly(User(2, "Bob", 40), User(1, "Ann", 30))
         subject.containsExactly(User(1, "Ann", 30), User(2, "Bob", 40)).inOrder()
         subject.containsExactly(listOf(User(1, "Ann", 30), User(2, "Bob", 40))).inOrder()
         subject.containsExactly(arrayOf(User(1, "Ann", 30), User(2, "Bob", 40))).inOrder()
     }
+
+    @Test
+    fun pairingIsNotTriggeredOnMatchingElements() {
+        val ann = User(1, "Ann", 30)
+        val evaluated = mutableSetOf<User>()
+        assertThrows<AssertionError> {
+            assertThat(listOf(ann, ann, User(2, "Bob", 41)))
+                .pairingMismatchesWhen { actual, expected ->
+                    evaluated.add(actual)
+                    evaluated.add(expected)
+                    actual.id == expected.id
+                }
+                .containsExactly(ann, ann, User(2, "Bob", 40))
+        }.assertSubstrings(
+            DetailsFor.MISMATCH, "expected User(id=2, name=Bob, age=40)",
+            "but was  User(id=2, name=Bob, age=41)",
+        )
+        assertThat(evaluated).doesNotContain(ann)
+    }
+
 
     @Test
     fun singleMismatchHasNoBullet() {
@@ -119,25 +139,6 @@ class PairingAsserts {
 
             """.trimIndent()
         )
-    }
-
-    @Test
-    fun matchedElementsAreNeverPaired() {
-        val ann = User(1, "Ann", 30)
-        val evaluated = mutableListOf<User>()
-        assertThrows<AssertionError> {
-            assertThat(listOf(ann, ann, User(2, "Bob", 41)))
-                .pairingMismatchesWhen { actual, expected ->
-                    evaluated.add(actual)
-                    evaluated.add(expected)
-                    actual.id == expected.id
-                }
-                .containsExactly(ann, ann, User(2, "Bob", 40))
-        }.assertSubstrings(
-            DetailsFor.MISMATCH, "expected User(id=2, name=Bob, age=40)",
-            "but was  User(id=2, name=Bob, age=41)",
-        )
-        assertThat(evaluated).doesNotContain(ann)
     }
 
     @Test
