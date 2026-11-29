@@ -198,10 +198,8 @@ private fun List<PairingResult.PredicateFailure<*, *>>.render(): String {
  * Failures are reported through [parent], so its message, name and failure strategy (e.g. inside `assertAll`) apply.
  *
  * @param interceptDetails Called with each failure's details before they're reported, e.g. to add a line.
- * @param pairing Links missing elements with the unmatched actual elements they were probably meant to be, so reports
- *   show them together in a Mismatch row. See [PairingResult].
- * @param explainer Explains each mismatch that [pairing] pairs cleanly, i.e. one missing element with one actual
- *   element.
+ * @param pairer Links missing elements with the unmatched actual elements they were probably meant to be, so reports
+ *   show them together in a Mismatch row.
  */
 @Suppress("NAME_SHADOWING")
 internal class ContainmentAsserter<A, E>(
@@ -209,16 +207,28 @@ internal class ContainmentAsserter<A, E>(
     private val actual: IterableSnapshot<A>,
     private val comparison: ElementComparison<A, E>,
     private val interceptDetails: (Details) -> Unit = {},
-    private val pairing: ((actual: A, expected: E) -> Boolean)? = null,
-    private val explainer: MismatchExplainer<A, E>? = null,
+    private val pairer: MismatchPairer<A, E>? = null,
 ) {
-    /** A copy of this asserter that pairs mismatched elements using [pairing]. */
-    fun withPairing(pairing: (actual: A, expected: E) -> Boolean) =
-        ContainmentAsserter(parent, actual, comparison, interceptDetails, pairing, explainer)
+    /**
+     * How mismatched elements are paired. See [PairingResult].
+     *
+     * @property explainer Explains each mismatch that [predicate] pairs cleanly, i.e. one missing element with one
+     *   actual element.
+     */
+    class MismatchPairer<A, E>(
+        val predicate: (actual: A, expected: E) -> Boolean,
+        val explainer: MismatchExplainer<A, E>? = null,
+    )
 
-    /** A copy of this asserter that explains paired mismatches using [explainer]. */
-    fun withExplainer(explainer: MismatchExplainer<A, E>) =
-        ContainmentAsserter(parent, actual, comparison, interceptDetails, pairing, explainer)
+    /** A copy of this asserter that pairs mismatched elements using [predicate]. */
+    fun withPairing(predicate: (actual: A, expected: E) -> Boolean) =
+        ContainmentAsserter(parent, actual, comparison, interceptDetails, MismatchPairer(predicate))
+
+    /** A copy of this asserter that explains paired mismatches using [explainer]. Requires a pairing. */
+    fun withExplainer(explainer: MismatchExplainer<A, E>): ContainmentAsserter<A, E> {
+        val pairer = MismatchPairer(checkNotNull(pairer).predicate, explainer)
+        return ContainmentAsserter(parent, actual, comparison, interceptDetails, pairer)
+    }
 
     fun contains(expected: E) {
         if (actual.list.none { comparison.matches(it, expected) }) {
@@ -230,13 +240,13 @@ internal class ContainmentAsserter<A, E>(
                     actual.snapshot,
                 ).apply {
                     // Nothing matched, so any element may be the one that was meant
-                    val pairingResult = pairing?.let {
+                    val pairingResult = pairer?.let {
                         PairingResult.create(
                             actual.list,
                             listOf(expected),
                             extraneous = Leftovers(actual.list.indices.toList(), choices = emptyList()),
                             missing = Leftovers(listOf(0), choices = emptyList()),
-                            it,
+                            it.predicate,
                         )
                     }
                     addMismatches(pairingResult)
@@ -285,8 +295,8 @@ internal class ContainmentAsserter<A, E>(
                     expectedContext = other.list.anchorOnCopiesOf(missing.firstIndex),
                 ).apply {
                     // Extra elements are allowed, but they may still be what a missing element was meant to be
-                    val pairingResult = pairing?.let {
-                        PairingResult.create(actual.list, other.list, matching.extraneous, missing, it)
+                    val pairingResult = pairer?.let {
+                        PairingResult.create(actual.list, other.list, matching.extraneous, missing, it.predicate)
                     }
                     val missing = pairingResult?.missing ?: missing
                     addLeftovers(DetailsFor.MISSING, DetailsFor.POSSIBLY_MISSING, missing, other.list)
@@ -344,8 +354,8 @@ internal class ContainmentAsserter<A, E>(
                     expectedContext = other.list.anchorOnCopiesOf(missing.firstIndex),
                     actualContext = actual.list.anchorOnCopiesOf(extraneous.firstIndex),
                 ).apply {
-                    val pairingResult = pairing?.let {
-                        PairingResult.create(actual.list, other.list, extraneous, missing, it)
+                    val pairingResult = pairer?.let {
+                        PairingResult.create(actual.list, other.list, extraneous, missing, it.predicate)
                     }
                     val missing = pairingResult?.missing ?: missing
                     val extraneous = pairingResult?.extraneous ?: extraneous
@@ -442,6 +452,7 @@ internal class ContainmentAsserter<A, E>(
     /** Adds the Mismatch row for [pairingResult], if there are any mismatches, and notes about how pairing went. */
     private fun Details.addMismatches(pairingResult: PairingResult<A, E>?) {
         if (pairingResult == null) return
+        val explainer = pairer?.explainer
         val mismatches = pairingResult.mismatches
         if (mismatches.isNotEmpty()) {
             add(DetailsFor.MISMATCH to AnyStringifier(mismatches.map { it.render(explainer) }.joinAsBlocks()))
