@@ -3,6 +3,7 @@ package com.varabyte.truthish.assertions
 import com.varabyte.truthish.subjects.ConsecutiveOrderedAsserter
 import com.varabyte.truthish.subjects.CorrespondenceSubject
 import com.varabyte.truthish.subjects.OrderedAsserter
+import com.varabyte.truthish.subjects.PairedSubject
 import kotlin.jvm.JvmName
 
 // Each `@JvmName` on an `Array` overload avoids a clash on the JVM with the `vararg` overload, which also compiles
@@ -41,3 +42,20 @@ fun <A, E> CorrespondenceSubject<A, E>.containsExactly(vararg elements: E) = con
 
 @JvmName("containsExactlyArray")
 fun <A, E> CorrespondenceSubject<A, E>.containsExactly(other: Array<out E>) = containsExactly(*other)
+
+/**
+ * Like [IterableSubject.pairingMismatchesWhen][com.varabyte.truthish.assertions.pairingMismatchesWhen], for elements
+ * compared using a correspondence, where actual and expected elements can have different types.
+ *
+ * For example, pairing each warning with the fragments it was meant to contain:
+ * ```
+ * assertThat(warnings)
+ *     .comparingElementsUsing("contains every string in") { warning, fragments: List<String> ->
+ *         fragments.all { it in warning }
+ *     }
+ *     .pairingMismatchesWhen { warning, fragments -> fragments.any { it in warning } }
+ *     .containsExactly(expectedFragments)
+ * ```
+ */
+fun <A, E> CorrespondenceSubject<A, E>.pairingMismatchesWhen(predicate: (actual: A, expected: E) -> Boolean) =
+    PairedSubject(asserter.withPairing(predicate))

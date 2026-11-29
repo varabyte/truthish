@@ -226,6 +226,65 @@ class PairingAsserts {
     }
 
     @Test
+    fun correspondencesPairElementsOfDifferentTypes() {
+        val warnings = listOf(
+            "Variant `Outlined` is not public. Suppress with `PRIVATE_VARIANT`.",
+            "Keyframes `Spin` is not public. Suppress with `KEYFRAMES_PRIVATE`.",
+        )
+        val e = assertThrows<AssertionError> {
+            assertThat(warnings)
+                .comparingElementsUsing("contains every string in") { warning, fragments: List<String> ->
+                    fragments.all { it in warning }
+                }
+                .pairingMismatchesWhen { warning, fragments -> fragments.first() in warning }
+                .explainingMismatchesWith { warning, fragments ->
+                    fragments.filterNot { it in warning }.joinToString(prefix = "is missing ")
+                }
+                .containsExactly(
+                    listOf("Variant `Outlined`", "`PRIVATE_VARIANT`"),
+                    listOf("Keyframes `Spin`", "`PRIVATE_KEYFRAMES`"),
+                )
+        }
+        assertThat(e.message!!).isEqualTo(
+            """
+            A collection did not contain exactly the expected element(s)
+
+            Expected exactly all elements from: [ [ "Variant `Outlined`", "`PRIVATE_VARIANT`" ], [ "Keyframes `Spin`", "`PRIVATE_KEYFRAMES`" ] ]
+            But was                           : [ "Variant `Outlined` is not public. Suppress with `PRIVATE_VARIANT`.", "Keyframes `Spin` is not public. Suppress with `KEYFRAMES_PRIVATE`." ]
+            Testing whether                   : actual value contains every string in expected value
+            Mismatch                          : expected [ "Keyframes `Spin`", "`PRIVATE_KEYFRAMES`" ]
+                                                but was  "Keyframes `Spin` is not public. Suppress with `KEYFRAMES_PRIVATE`."
+                                                → is missing `PRIVATE_KEYFRAMES`
+
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun elementsThatMayNotBeLeftOverAreNeverPaired() {
+        // "ab" can match "a" or "b", so one of them is only possibly missing, and is never paired
+        val e = assertThrows<AssertionError> {
+            assertThat(listOf("ab", "zz"))
+                .comparingElementsUsing(Correspondence.contains)
+                .pairingMismatchesWhen { _, _ -> true }
+                .containsExactly("a", "b", "c")
+        }
+        assertThat(e.message!!).isEqualTo(
+            """
+            A collection did not contain exactly the expected element(s)
+
+            Expected exactly all elements from: [ "a", "b", "c" ]
+            But was                           : [ "ab", "zz" ]
+            Testing whether                   : actual value contains expected value
+            Possibly missing                  : 1 of [ "a", "b" ]
+            Mismatch                          : expected "c"
+                                                but was  "zz"
+
+            """.trimIndent()
+        )
+    }
+
+    @Test
     fun explanationsFollowCleanPairs() {
         val actual = listOf(User(1, "Ann", 30), User(2, "Bob", 41), User(3, "Cy", 25), User(4, "Diana", 50))
         val expected = listOf(User(1, "Ann", 30), User(2, "Bob", 40), User(3, "Cy", 26), User(4, "Dee", 50))
