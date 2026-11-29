@@ -20,6 +20,9 @@ import com.varabyte.truthish.util.truncate.Anchor
 import com.varabyte.truthish.util.truncate.Truncation
 import kotlin.jvm.JvmName
 
+// Each `@JvmName` on an `Array` overload avoids a clash on the JVM with the `vararg` overload, which also compiles
+// to an array parameter. This is required for technical reasons but Kotlin users won't otherwise be affected by it.
+
 /**
  * Like [Subject.isEqualTo], except two lists or two sets also list the elements each one lacks, and two long
  * lists are truncated around where they first differ.
@@ -92,19 +95,31 @@ fun <T> IterableSubject<T>.containsAnyIn(other: Iterable<T>) = asserter.contains
 
 fun <T> IterableSubject<T>.containsAnyIn(vararg elements: T) = containsAnyIn(elements.asIterable())
 
+@JvmName("containsAnyInArray")
+fun <T> IterableSubject<T>.containsAnyIn(other: Array<T>) = containsAnyIn(*other)
+
 fun <T> IterableSubject<T>.containsAllIn(other: Iterable<T>): ConsecutiveOrderedAsserter =
     asserter.containsAllIn(other)
 
 fun <T> IterableSubject<T>.containsAllIn(vararg elements: T) = containsAllIn(elements.asIterable())
 
+@JvmName("containsAllInArray")
+fun <T> IterableSubject<T>.containsAllIn(other: Array<T>) = containsAllIn(*other)
+
 fun <T> IterableSubject<T>.containsNoneIn(other: Iterable<T>) = asserter.containsNoneIn(other)
 
 fun <T> IterableSubject<T>.containsNoneIn(vararg elements: T) = containsNoneIn(elements.asIterable())
+
+@JvmName("containsNoneInArray")
+fun <T> IterableSubject<T>.containsNoneIn(other: Array<T>) = containsNoneIn(*other)
 
 fun <T> IterableSubject<T>.containsExactly(other: Iterable<T>): OrderedAsserter =
     asserter.containsExactly(other)
 
 fun <T> IterableSubject<T>.containsExactly(vararg elements: T) = containsExactly(elements.asIterable())
+
+@JvmName("containsExactlyArray")
+fun <T> IterableSubject<T>.containsExactly(other: Array<T>) = containsExactly(*other)
 
 /**
  * Checks that each element is less than or equal to the next one, according to [comparator].
@@ -133,6 +148,14 @@ fun <T> IterableSubject<T>.isInOrder(comparator: Comparator<in T>, strict: Boole
 }
 
 /**
+ * Checks that each element is less than or equal to the next one.
+ *
+ * @param strict If true, each element must be strictly less than the next one, so equal neighbors fail. In other
+ *   words, a strictly ordered collection has no duplicates.
+ */
+fun <T : Comparable<T>> IterableSubject<T>.isInOrder(strict: Boolean = false) = isInOrder(naturalOrder(), strict)
+
+/**
  * Register a [correspondence] which allows transforming this collection's elements before comparing them.
  *
  * For example:
@@ -144,6 +167,23 @@ fun <T> IterableSubject<T>.isInOrder(comparator: Comparator<in T>, strict: Boole
  */
 fun <T, E> IterableSubject<T>.comparingElementsUsing(correspondence: Correspondence<T, E>) =
     CorrespondenceSubject(this, actualSnapshot, correspondence)
+
+/**
+ * Like [IterableSubject.comparingElementsUsing], for a one-off correspondence written inline.
+ *
+ * ```
+ * assertThat(words)
+ *     .comparingElementsUsing("has length") { word, length: Int -> word.length == length }
+ *     .containsExactly(3, 5)
+ * ```
+ *
+ * @param description What an actual element does to the expected element it corresponds to, e.g. "has length".
+ *   See [Correspondence] for how it's used.
+ */
+fun <T, E> IterableSubject<T>.comparingElementsUsing(
+    description: String,
+    predicate: (actual: T, expected: E) -> Boolean,
+) = comparingElementsUsing(Correspondence(description, predicate))
 
 /**
  * Pair each mismatched element with the expected element it was meant to be, so a failure shows them side by side
@@ -171,38 +211,3 @@ fun <T, E> IterableSubject<T>.comparingElementsUsing(correspondence: Corresponde
  */
 fun <T> IterableSubject<T>.pairingMismatchesWhen(predicate: (actual: T, expected: T) -> Boolean) =
     PairedSubject(asserter.withPairing(predicate))
-
-// Each `@JvmName` avoids a clash on the JVM with the `vararg` overload, which also compiles to an array parameter
-@JvmName("containsAnyInArray")
-fun <T> IterableSubject<T>.containsAnyIn(other: Array<T>) = containsAnyIn(*other)
-@JvmName("containsAllInArray")
-fun <T> IterableSubject<T>.containsAllIn(other: Array<T>) = containsAllIn(*other)
-@JvmName("containsNoneInArray")
-fun <T> IterableSubject<T>.containsNoneIn(other: Array<T>) = containsNoneIn(*other)
-@JvmName("containsExactlyArray")
-fun <T> IterableSubject<T>.containsExactly(other: Array<T>) = containsExactly(*other)
-
-/**
- * Checks that each element is less than or equal to the next one.
- *
- * @param strict If true, each element must be strictly less than the next one, so equal neighbors fail. In other
- *   words, a strictly ordered collection has no duplicates.
- */
-fun <T : Comparable<T>> IterableSubject<T>.isInOrder(strict: Boolean = false) = isInOrder(naturalOrder(), strict)
-
-/**
- * Like [IterableSubject.comparingElementsUsing], for a one-off correspondence written inline.
- *
- * ```
- * assertThat(words)
- *     .comparingElementsUsing("has length") { word, length: Int -> word.length == length }
- *     .containsExactly(3, 5)
- * ```
- *
- * @param description What an actual element does to the expected element it corresponds to, e.g. "has length".
- *   See [Correspondence] for how it's used.
- */
-fun <T, E> IterableSubject<T>.comparingElementsUsing(
-    description: String,
-    predicate: (actual: T, expected: E) -> Boolean,
-) = comparingElementsUsing(Correspondence(description, predicate))
