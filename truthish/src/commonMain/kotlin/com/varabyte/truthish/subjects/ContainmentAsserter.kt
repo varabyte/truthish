@@ -198,9 +198,9 @@ private fun List<PairingResult.PredicateFailure<*, *>>.render(): String {
  * Failures are reported through [parent], so its message, name and failure strategy (e.g. inside `assertAll`) apply.
  *
  * @param interceptDetails Called with each failure's details before they're reported, e.g. to add a line.
- * @param pairing Links missing elements with the extraneous elements they were probably meant to be, so reports show
- *   them together in a Mismatch row. See [PairingResult].
- * @param explainer Explains each mismatch that [pairing] pairs cleanly, i.e. one missing element with one extraneous
+ * @param pairing Links missing elements with the unmatched actual elements they were probably meant to be, so reports
+ *   show them together in a Mismatch row. See [PairingResult].
+ * @param explainer Explains each mismatch that [pairing] pairs cleanly, i.e. one missing element with one actual
  *   element.
  */
 @Suppress("NAME_SHADOWING")
@@ -228,7 +228,19 @@ internal class ContainmentAsserter<A, E>(
                     "to contain",
                     expected,
                     actual.snapshot,
-                )
+                ).apply {
+                    // Nothing matched, so any element may be the one that was meant
+                    val pairingResult = pairing?.let {
+                        PairingResult.create(
+                            actual.list,
+                            listOf(expected),
+                            extraneous = Leftovers(actual.list.indices.toList(), choices = emptyList()),
+                            missing = Leftovers(listOf(0), choices = emptyList()),
+                            it,
+                        )
+                    }
+                    addMismatches(pairingResult)
+                }
             )
         }
     }
@@ -272,7 +284,13 @@ internal class ContainmentAsserter<A, E>(
                     actual.snapshot,
                     expectedContext = other.list.anchorOnCopiesOf(missing.firstIndex),
                 ).apply {
+                    // Extra elements are allowed, but they may still be what a missing element was meant to be
+                    val pairingResult = pairing?.let {
+                        PairingResult.create(actual.list, other.list, matching.extraneous, missing, it)
+                    }
+                    val missing = pairingResult?.missing ?: missing
                     addLeftovers(DetailsFor.MISSING, DetailsFor.POSSIBLY_MISSING, missing, other.list)
+                    addMismatches(pairingResult)
                 }
             )
             return skipInOrderConsecutiveCheck()
@@ -333,15 +351,7 @@ internal class ContainmentAsserter<A, E>(
                     val extraneous = pairingResult?.extraneous ?: extraneous
                     addLeftovers(DetailsFor.MISSING, DetailsFor.POSSIBLY_MISSING, missing, other.list)
                     addLeftovers(DetailsFor.EXTRANEOUS, DetailsFor.POSSIBLY_EXTRANEOUS, extraneous, actual.list)
-                    val mismatches = pairingResult?.mismatches.orEmpty()
-                    if (mismatches.isNotEmpty()) {
-                        val rendered = mismatches.map { it.render(explainer) }.joinAsBlocks()
-                        add(DetailsFor.MISMATCH to AnyStringifier(rendered))
-                    }
-                    pairingResult?.predicateFailures?.takeIf { it.isNotEmpty() }?.let { addNote(it.render()) }
-                    if (explainer != null && mismatches.any { it.isAmbiguous }) {
-                        addNote("some mismatches could pair with more than one element, so they weren't explained")
-                    }
+                    addMismatches(pairingResult)
                 }
             )
             return skipInOrderCheck()
@@ -427,6 +437,19 @@ internal class ContainmentAsserter<A, E>(
                 actualContext = (bestStart + mismatch).toCenteredOnContext(),
             )
         )
+    }
+
+    /** Adds the Mismatch row for [pairingResult], if there are any mismatches, and notes about how pairing went. */
+    private fun Details.addMismatches(pairingResult: PairingResult<A, E>?) {
+        if (pairingResult == null) return
+        val mismatches = pairingResult.mismatches
+        if (mismatches.isNotEmpty()) {
+            add(DetailsFor.MISMATCH to AnyStringifier(mismatches.map { it.render(explainer) }.joinAsBlocks()))
+        }
+        pairingResult.predicateFailures.takeIf { it.isNotEmpty() }?.let { addNote(it.render()) }
+        if (explainer != null && mismatches.any { it.isAmbiguous }) {
+            addNote("some mismatches could pair with more than one element, so they weren't explained")
+        }
     }
 
     private fun report(summary: String, details: Details) {

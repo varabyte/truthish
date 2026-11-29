@@ -186,8 +186,8 @@ fun <T, E> IterableSubject<T>.comparingElementsUsing(
 ) = comparingElementsUsing(Correspondence(description, predicate))
 
 /**
- * Pair each mismatched element with the expected element it was meant to be, so a failure shows them side by side
- * instead of in separate Missing and Extraneous lists.
+ * Pair each mismatched element with the expected element it was meant to be, so a failure shows them side by side in
+ * a Mismatch row.
  *
  * For example:
  * ```
@@ -206,8 +206,9 @@ fun <T, E> IterableSubject<T>.comparingElementsUsing(
  *                      User(id=5, name=Eva, age=23)
  * ```
  *
- * Only elements that are missing or extraneous are paired, so [predicate] never sees an element that matched. Ideally,
- * [predicate] links each element with exactly one other. If it links several, they're all shown together.
+ * Only missing expected elements and actual elements that matched nothing are paired, so [predicate] never sees an
+ * element that matched. Ideally, [predicate] links each element with exactly one other. If it links several, they're
+ * all shown together.
  */
 fun <T> IterableSubject<T>.pairingMismatchesWhen(predicate: (actual: T, expected: T) -> Boolean) =
     PairedSubject(asserter.withPairing(predicate))

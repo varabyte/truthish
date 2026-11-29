@@ -4,6 +4,7 @@ import com.varabyte.truthish.assertions.*
 import com.varabyte.truthish.failure.DetailsFor
 import com.varabyte.truthish.failure.assertSubstrings
 import kotlin.test.Test
+import kotlin.test.fail
 
 class PairingAsserts {
     data class User(val id: Int, val name: String, val age: Int)
@@ -17,6 +18,10 @@ class PairingAsserts {
         subject.containsExactly(User(1, "Ann", 30), User(2, "Bob", 40)).inOrder()
         subject.containsExactly(listOf(User(1, "Ann", 30), User(2, "Bob", 40))).inOrder()
         subject.containsExactly(arrayOf(User(1, "Ann", 30), User(2, "Bob", 40))).inOrder()
+        subject.containsAllIn(User(1, "Ann", 30)).inOrder()
+        subject.containsAllIn(listOf(User(1, "Ann", 30), User(2, "Bob", 40))).inOrder(consecutive = true)
+        subject.containsAllIn(arrayOf(User(1, "Ann", 30), User(2, "Bob", 40))).inOrder()
+        subject.contains(User(2, "Bob", 40))
     }
 
     @Test
@@ -136,6 +141,51 @@ class PairingAsserts {
                                                            User(id=5, name=Eva, age=21)
                                                   but was  User(id=5, name=Eve, age=22)
                                                            User(id=5, name=Eva, age=23)
+
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun containsAllInPairsMissingElementsWithUnmatchedOnes() {
+        val e = assertThrows<AssertionError> {
+            assertThat(listOf(User(1, "Ann", 30), User(2, "Bob", 41), User(3, "Cy", 25)))
+                .pairingMismatchesWhen { actual, expected -> actual.id == expected.id }
+                .containsAllIn(User(1, "Ann", 30), User(2, "Bob", 40), User(4, "Diana", 50))
+        }
+        assertThat(e.message!!).isEqualTo(
+            """
+            A collection did not contain element(s)
+
+            Expected all elements from: [ User(id=1, name=Ann, age=30), User(id=2, name=Bob, age=40), User(id=4, name=Diana, age=50) ]
+            But was                   : [ User(id=1, name=Ann, age=30), User(id=2, name=Bob, age=41), User(id=3, name=Cy, age=25) ]
+            Missing                   : [ User(id=4, name=Diana, age=50) ]
+            Mismatch                  : expected User(id=2, name=Bob, age=40)
+                                        but was  User(id=2, name=Bob, age=41)
+
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun containsPairsWithAnyElement() {
+        val e = assertThrows<AssertionError> {
+            assertThat(listOf(User(1, "Ann", 30), User(2, "Bob", 41)))
+                .pairingMismatchesWhen { actual, expected -> actual.id == expected.id }
+                .explainingMismatchesWith { actual, expected ->
+                    if (actual.age != expected.age) "age is off by ${actual.age - expected.age}" else null
+                }
+                .contains(User(2, "Bob", 40))
+        }
+        assertThat(e.message!!).isEqualTo(
+            """
+            A collection did not contain element(s)
+
+            Expected to contain: User(id=2, name=Bob, age=40)
+            But was            : [ User(id=1, name=Ann, age=30), User(id=2, name=Bob, age=41) ]
+            Mismatch           : expected User(id=2, name=Bob, age=40)
+                                 but was  User(id=2, name=Bob, age=41)
+                                 → age is off by 1
 
             """.trimIndent()
         )

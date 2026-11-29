@@ -1,6 +1,7 @@
 package com.varabyte.truthish.assertions
 
 import com.varabyte.truthish.MismatchExplainer
+import com.varabyte.truthish.subjects.ConsecutiveOrderedAsserter
 import com.varabyte.truthish.subjects.OrderedAsserter
 import com.varabyte.truthish.subjects.PairedSubject
 import kotlin.jvm.JvmName
@@ -30,6 +31,17 @@ import kotlin.jvm.JvmName
  */
 fun <A, E> PairedSubject<A, E>.explainingMismatchesWith(explainer: MismatchExplainer<A, E>) =
     PairedSubject(asserter.withExplainer(explainer))
+
+fun <A, E> PairedSubject<A, E>.contains(element: E) = asserter.contains(element)
+
+fun <A, E> PairedSubject<A, E>.containsAllIn(other: Iterable<E>): ConsecutiveOrderedAsserter =
+    asserter.containsAllIn(other)
+
+fun <A, E> PairedSubject<A, E>.containsAllIn(vararg elements: E) = containsAllIn(elements.asIterable())
+
+// Avoids a clash on the JVM with the `vararg` overload, which also compiles to an array parameter
+@JvmName("containsAllInArray")
+fun <A, E> PairedSubject<A, E>.containsAllIn(other: Array<out E>) = containsAllIn(*other)
 
 fun <A, E> PairedSubject<A, E>.containsExactly(other: Iterable<E>): OrderedAsserter = asserter.containsExactly(other)
 
