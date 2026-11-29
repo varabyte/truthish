@@ -179,7 +179,7 @@ class Details internal constructor(
  * Joins entries that share one report row, e.g. notes. A single entry is shown as is. Several are each marked with a
  * leading bullet, and their later lines are indented to line up after it.
  */
-private fun List<String>.joinAsBlocks(): String {
+internal fun List<String>.joinAsBlocks(): String {
     singleOrNull()?.let { return it }
     return joinToString("\n") { block ->
         block.lines().withIndex().joinToString("\n") { (index, line) ->
@@ -219,6 +219,7 @@ object DetailsFor {
     const val POSSIBLY_MISSING = "Possibly missing"
     const val POSSIBLY_EXTRANEOUS = "Possibly extraneous"
     const val DIFF = "Diff"
+    const val MISMATCH = "Mismatch"
     const val NOTE = "Note"
 
     /**

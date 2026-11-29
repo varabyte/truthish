@@ -11,6 +11,7 @@ import com.varabyte.truthish.subjects.CorrespondenceSubject
 import com.varabyte.truthish.subjects.IterableSubject
 import com.varabyte.truthish.subjects.KeepStartContext
 import com.varabyte.truthish.subjects.OrderedAsserter
+import com.varabyte.truthish.subjects.PairedSubject
 import com.varabyte.truthish.subjects.Subject
 import com.varabyte.truthish.subjects.expectedActualLists
 import com.varabyte.truthish.subjects.expectedActualSets
@@ -143,6 +144,33 @@ fun <T> IterableSubject<T>.isInOrder(comparator: Comparator<in T>, strict: Boole
  */
 fun <T, E> IterableSubject<T>.comparingElementsUsing(correspondence: Correspondence<T, E>) =
     CorrespondenceSubject(this, actualSnapshot, correspondence)
+
+/**
+ * Pair each mismatched element with the expected element it was meant to be, so a failure shows them side by side
+ * instead of in separate Missing and Extraneous lists.
+ *
+ * For example:
+ * ```
+ * assertThat(users)
+ *     .pairingMismatchesWhen { actual, expected -> actual.id == expected.id }
+ *     .containsExactly(expectedUsers)
+ * ```
+ *
+ * could report, after pairing a `User` class by its `id` field:
+ * ```
+ * Mismatch: • expected User(id=2, name=Bob, age=40)
+ *             but was  User(id=2, name=Bob, age=41)
+ *           • expected User(id=5, name=Eve, age=20)
+ *                      User(id=5, name=Eva, age=21)
+ *             but was  User(id=5, name=Eve, age=22)
+ *                      User(id=5, name=Eva, age=23)
+ * ```
+ *
+ * Only elements that are missing or extraneous are paired, so [predicate] never sees an element that matched. Ideally,
+ * [predicate] links each element with exactly one other. If it links several, they're all shown together.
+ */
+fun <T> IterableSubject<T>.pairingMismatchesWhen(predicate: (actual: T, expected: T) -> Boolean) =
+    PairedSubject(asserter.withPairing(predicate))
 
 // Each `@JvmName` avoids a clash on the JVM with the `vararg` overload, which also compiles to an array parameter
 @JvmName("containsAnyInArray")
