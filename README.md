@@ -21,6 +21,7 @@ For example, you can write `assertThat` checks in tests like this:
 
 ```kotlin
 import com.varabyte.truthish.*
+import com.varabyte.truthish.assertions.*
 
 fun isEven(num: Int) = (num % 2) == 0
 fun square(num: Int) = (num * num)
@@ -58,6 +59,14 @@ fun testDivideByZeroException() {
     assertThat(ex.message).isEqualTo("/ by zero")
 }
 ```
+
+> [!TIP]
+> Truthish makes heavy use of extension functions. To cover everything you will need, we recommend adding two wildcard
+> imports to the top of each of your tests (as we did in the above example):
+> ```kotlin
+> import com.varabyte.truthish.*
+> import com.varabyte.truthish.assertions.*
+> ```
 
 If you would like to check multiple assertions at the same time (meaning a failure won't be reported until all checks
 have run), you can use the `assertAll` function:

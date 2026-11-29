@@ -1,5 +1,6 @@
 package com.varabyte.truthish
 
+import com.varabyte.truthish.assertions.*
 import org.opentest4j.AssertionFailedError
 import kotlin.test.Test
 
@@ -31,7 +32,7 @@ class AssertionFailedErrorTest {
     @Test
     fun diffValuesIncludeTypeHints() {
         val e = assertThrows<AssertionFailedError> {
-            assertThat(1L).isEqualTo(1)
+            assertThat<Any>(1L).isEqualTo(1)
         }
 
         assertThat(e.expected.value).isEqualTo("1 (Type: `Int`)")

@@ -1,5 +1,6 @@
 package com.varabyte.truthish
 
+import com.varabyte.truthish.assertions.*
 import kotlin.test.Test
 
 // In a project with neither JUnit 4 nor opentest4j on the classpath (e.g. one using TestNG), Truthish can't throw a

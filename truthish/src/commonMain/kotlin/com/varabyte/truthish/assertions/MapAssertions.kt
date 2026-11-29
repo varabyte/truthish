@@ -1,0 +1,189 @@
+package com.varabyte.truthish.assertions
+
+import com.varabyte.truthish.Correspondence
+import com.varabyte.truthish.failure.DetailsFor
+import com.varabyte.truthish.failure.Report
+import com.varabyte.truthish.failure.StringifierContext
+import com.varabyte.truthish.failure.Summaries
+import com.varabyte.truthish.subjects.CorrespondenceSubject
+import com.varabyte.truthish.subjects.IterableSnapshot
+import com.varabyte.truthish.subjects.KeepStartContext
+import com.varabyte.truthish.subjects.MapSubject
+import com.varabyte.truthish.subjects.toCenteredOnContext
+import com.varabyte.truthish.subjects.toIterable
+import com.varabyte.truthish.util.truncate.Anchor
+import com.varabyte.truthish.util.truncate.Truncation
+
+fun <K, V> MapSubject<K, V>.isEqualTo(expected: Map<K, V>) {
+    if (actualMap != expected) {
+        val expectedEntries = expected.toList()
+        val actualEntries = actualMap.toList()
+        val missing = expectedEntries - actualEntries.toSet()
+        val extraneous = actualEntries - expectedEntries.toSet()
+        // Each side centers on its own first entry that the other side lacks
+        val firstMissingIndex = missing.firstOrNull()?.let { expectedEntries.indexOf(it) }
+        val firstExtraneousIndex = extraneous.firstOrNull()?.let { actualEntries.indexOf(it) }
+        report(
+            Report(
+                Summaries.EXPECTED_EQUAL,
+                DetailsFor.expectedActual(
+                    expected,
+                    actualMap,
+                    expectedContext = firstMissingIndex.toCenteredOnContext(),
+                    actualContext = firstExtraneousIndex.toCenteredOnContext(),
+                ).apply {
+                    // Truncation can still hide later differences, so list them all too. A key in both maps with
+                    // different values shows up in both rows.
+                    if (missing.isNotEmpty()) add(DetailsFor.MISSING to missing.toMap(), KeepStartContext)
+                    if (extraneous.isNotEmpty()) {
+                        add(DetailsFor.EXTRANEOUS to extraneous.toMap(), KeepStartContext)
+                    }
+                }
+            )
+        )
+    }
+}
+
+fun <K, V> MapSubject<K, V>.isNotEqualTo(expected: Map<K, V>) {
+    if (actualMap == expected) {
+        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actualMap)))
+    }
+}
+
+fun <K, V> MapSubject<K, V>.containsKey(key: K) {
+    if (!actualMap.containsKey(key)) {
+        report(
+            Report(
+                Summaries.EXPECTED_COLLECTION_CONTAINS,
+                DetailsFor.expectedActual("to contain key", key, actualMap.keys)
+            )
+        )
+    }
+}
+
+fun <K, V> MapSubject<K, V>.containsValue(value: V) {
+    if (!actualMap.containsValue(value)) {
+        report(
+            Report(
+                Summaries.EXPECTED_COLLECTION_CONTAINS,
+                DetailsFor.expectedActual(
+                    "to contain value",
+                    value,
+                    actualMap.values,
+                )
+            )
+        )
+    }
+}
+
+fun <K, V> MapSubject<K, V>.doesNotContainKey(key: K) {
+    if (actualMap.containsKey(key)) {
+        val foundAtContext = StringifierContext(Truncation.Anchored(Anchor.CenteredOn(actualMap.keys.indexOf(key))))
+        report(
+            Report(
+                Summaries.EXPECTED_COLLECTION_NOT_CONTAINS,
+                DetailsFor.expectedActual(
+                    "not to contain key",
+                    key,
+                    actualMap.keys,
+                    actualContext = foundAtContext,
+                )
+            )
+        )
+    }
+}
+
+fun <K, V> MapSubject<K, V>.doesNotContainValue(value: V) {
+    if (actualMap.containsValue(value)) {
+        val foundAtContext = StringifierContext(
+            Truncation.Anchored(Anchor.CenteredOn(actualMap.values.indexOf(value)))
+        )
+        report(
+            Report(
+                Summaries.EXPECTED_COLLECTION_NOT_CONTAINS,
+                DetailsFor.expectedActual(
+                    "not to contain value",
+                    value,
+                    actualMap.values,
+                    actualContext = foundAtContext,
+                )
+            )
+        )
+    }
+}
+
+/**
+ * Like `contains(key to value)`, except a report centers on [key] if it's present, so its actual value is shown.
+ *
+ * In other words, this method should be preferred over a raw `contains`.
+ */
+fun <K, V> MapSubject<K, V>.containsEntry(key: K, value: V) {
+    if (actualMap.containsKey(key) && actualMap[key] == value) return
+    val keyIndex = actualMap.keys.indexOf(key).takeIf { it >= 0 }
+    report(
+        Report(
+            Summaries.EXPECTED_COLLECTION_CONTAINS,
+            DetailsFor.expectedActual(
+                "to contain",
+                key to value,
+                actualMap.toIterable(),
+                actualContext = keyIndex.toCenteredOnContext(),
+            )
+        )
+    )
+}
+
+fun <K, V> MapSubject<K, V>.doesNotContainEntry(key: K, value: V) = doesNotContain(key to value)
+
+fun <K, V> MapSubject<K, V>.containsAnyIn(other: Map<K, V>) = containsAnyIn(other.toIterable())
+fun <K, V> MapSubject<K, V>.containsAllIn(other: Map<K, V>) = containsAllIn(other.toIterable())
+fun <K, V> MapSubject<K, V>.containsNoneIn(other: Map<K, V>) = containsNoneIn(other.toIterable())
+fun <K, V> MapSubject<K, V>.containsExactly(other: Map<K, V>) = containsExactly(other.toIterable())
+
+/**
+ * Register a [correspondence] for comparing this map's values more loosely against expected values.
+ *
+ * Meanwhile, its keys are still compared with direct equality.
+ *
+ * For example:
+ * ```
+ * assertThat(prices)
+ *     .comparingValuesUsing(Correspondence.within(0.1))
+ *     .containsExactly(mapOf("apple" to 1.0, "pear" to 2.5))
+ * ```
+ * would allow the test to pass even if "apple" mapped to `1.05`.
+ */
+fun <K, V, E> MapSubject<K, V>.comparingValuesUsing(correspondence: Correspondence<V, E>) =
+    CorrespondenceSubject(
+        this,
+        IterableSnapshot(actualMap.toIterable()),
+        Correspondence<Pair<K, V>, Pair<K, E>>(correspondence.description) { actual, expected ->
+            actual.first == expected.first && correspondence.compare(actual.second, expected.second)
+        },
+    )
+
+/**
+ * Like [MapSubject.comparingValuesUsing], for a one-off correspondence written inline.
+ *
+ * ```
+ * assertThat(wordsByLength)
+ *     .comparingValuesUsing("has size") { words, size: Int -> words.size == size }
+ *     .containsExactly(mapOf(3 to 2, 5 to 1))
+ * ```
+ *
+ * @param description What an actual value does to the expected value it corresponds to, e.g. "has size".
+ *   See [Correspondence] for how it's used.
+ */
+fun <K, V, E> MapSubject<K, V>.comparingValuesUsing(
+    description: String,
+    predicate: (actual: V, expected: E) -> Boolean,
+) = comparingValuesUsing(Correspondence(description, predicate))
+
+fun <K, V, E> CorrespondenceSubject<Pair<K, V>, Pair<K, E>>.containsAnyIn(other: Map<K, E>) =
+    containsAnyIn(other.toIterable())
+fun <K, V, E> CorrespondenceSubject<Pair<K, V>, Pair<K, E>>.containsAllIn(other: Map<K, E>) =
+    containsAllIn(other.toIterable())
+fun <K, V, E> CorrespondenceSubject<Pair<K, V>, Pair<K, E>>.containsNoneIn(other: Map<K, E>) =
+    containsNoneIn(other.toIterable())
+fun <K, V, E> CorrespondenceSubject<Pair<K, V>, Pair<K, E>>.containsExactly(other: Map<K, E>) =
+    containsExactly(other.toIterable())

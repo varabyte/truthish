@@ -5,6 +5,7 @@ import com.varabyte.truthish.failure.MultipleReportsError
 import com.varabyte.truthish.failure.Summaries
 import com.varabyte.truthish.failure.assertSubstrings
 import com.varabyte.truthish.failure.named
+import com.varabyte.truthish.assertions.*
 import kotlin.test.Test
 
 class ThrowableAsserts {

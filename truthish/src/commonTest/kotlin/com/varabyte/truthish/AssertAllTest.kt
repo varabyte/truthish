@@ -1,6 +1,7 @@
 package com.varabyte.truthish
 
 import com.varabyte.truthish.failure.*
+import com.varabyte.truthish.assertions.*
 import kotlin.test.Test
 
 class AssertAllTest {

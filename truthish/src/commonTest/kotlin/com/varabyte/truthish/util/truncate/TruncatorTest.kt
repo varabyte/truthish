@@ -1,6 +1,7 @@
 package com.varabyte.truthish.util.truncate
 
 import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.assertions.*
 import com.varabyte.truthish.util.truncate.Anchor.CenteredOn
 import com.varabyte.truthish.util.truncate.Anchor.EndingAt
 import com.varabyte.truthish.util.truncate.TruncatedPart.Hidden

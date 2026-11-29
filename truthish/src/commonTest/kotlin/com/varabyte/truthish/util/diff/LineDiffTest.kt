@@ -2,6 +2,7 @@ package com.varabyte.truthish.util.diff
 
 import com.varabyte.truthish.assertThat
 import com.varabyte.truthish.assertThrows
+import com.varabyte.truthish.assertions.*
 import com.varabyte.truthish.util.diff.LineDiff.Line.Added
 import com.varabyte.truthish.util.diff.LineDiff.Line.Kept
 import com.varabyte.truthish.util.diff.LineDiff.Line.Removed

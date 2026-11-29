@@ -143,14 +143,14 @@ private fun Char.toVisibleString(): String {
     }
 }
 
-internal class CharStringifier(private val value: Char) : ValueStringifier(value) {
+private class CharStringifier(private val value: Char) : ValueStringifier(value) {
     override fun render() = Quote.SINGLE.let { quote -> quote.char + value.toEscapedString(quote) + quote.char }
 }
 
 /**
  * Renders a string in quotes, e.g. `"abc"`.
  */
-internal class StringStringifier(
+private class StringStringifier(
     private val value: CharSequence,
     private val truncation: Truncation,
 ) : ValueStringifier(value) {
@@ -283,20 +283,20 @@ private fun Iterable<*>.joinValues(
 // Nested values don't share their parent's anchor (if an anchored truncation), since its index doesn't apply to them
 private fun Truncation.inherited() = if (this == Truncation.None) Truncation.None else Truncation.BothEnds
 
-internal class IterableStringifier(
+private class IterableStringifier(
     private val value: Iterable<*>,
     private val truncation: Truncation,
 ) : ValueStringifier(value) {
     override fun render() = value.joinValues("[", "]", truncation)
 }
 
-internal class MapStringifier(private val value: Map<*, *>, private val truncation: Truncation) :
+private class MapStringifier(private val value: Map<*, *>, private val truncation: Truncation) :
     ValueStringifier(value) {
     override fun render() = value.entries.joinValues("{", "}", truncation)
 }
 
 // This should take precedence over IterableStringifier!
-internal class SetStringifier(private val value: Set<*>, private val truncation: Truncation) :
+private class SetStringifier(private val value: Set<*>, private val truncation: Truncation) :
     ValueStringifier(value) {
     override fun render() = value.joinValues("{", "}", truncation)
 }
@@ -304,7 +304,7 @@ internal class SetStringifier(private val value: Set<*>, private val truncation:
 /**
  * Formats a pair (or map entry) the way it's usually written in Kotlin code, e.g. `"a" to 1`.
  */
-internal class PairStringifier private constructor(
+private class PairStringifier private constructor(
     value: Any,
     private val first: Any?,
     private val second: Any?,
@@ -326,12 +326,12 @@ internal class PairStringifier private constructor(
     }
 }
 
-internal class TripleStringifier(private val value: Triple<*, *, *>, private val truncation: Truncation) :
+private class TripleStringifier(private val value: Triple<*, *, *>, private val truncation: Truncation) :
     ValueStringifier(value) {
     override fun render() = value.toList().joinValues("(", ")", truncation, padded = false)
 }
 
-internal class KClassStringifier(private val value: KClass<*>) : ValueStringifier(value) {
+private class KClassStringifier(private val value: KClass<*>) : ValueStringifier(value) {
     override fun render() = value.findSimpleName() ?: ANONYMOUS
     override fun toDetailString() = value.toQualifiedString()
 }

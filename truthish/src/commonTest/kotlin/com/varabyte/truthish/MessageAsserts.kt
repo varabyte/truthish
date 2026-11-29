@@ -3,6 +3,7 @@ package com.varabyte.truthish
 import com.varabyte.truthish.failure.DetailsFor
 import com.varabyte.truthish.failure.Summaries
 import com.varabyte.truthish.failure.assertSubstrings
+import com.varabyte.truthish.assertions.*
 import kotlin.test.Test
 
 const val TEST_MESSAGE = "Your message here"
@@ -77,7 +78,7 @@ class MessageAsserts {
         }.assertSubstrings(TEST_MESSAGE)
 
         assertThrows<AssertionError> {
-            assertWithMessage(TEST_MESSAGE).that(arrayOf(1, 2, 3)).isEqualTo(arrayOf("a", "b", "c"))
+            assertWithMessage(TEST_MESSAGE).that(arrayOf(1, 2, 3)).isEqualTo(arrayOf(4, 5, 6))
         }.assertSubstrings(TEST_MESSAGE)
 
         assertThrows<AssertionError> {

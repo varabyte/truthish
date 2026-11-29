@@ -1,5 +1,6 @@
 package com.varabyte.truthish
 
+import com.varabyte.truthish.assertions.*
 import org.junit.ComparisonFailure
 import kotlin.test.Test
 
@@ -31,7 +32,7 @@ class ComparisonFailureTest {
     @Test
     fun diffValuesIncludeTypeHints() {
         val e = assertThrows<ComparisonFailure> {
-            assertThat(1L).isEqualTo(1)
+            assertThat<Any>(1L).isEqualTo(1)
         }
 
         assertThat(e.expected).isEqualTo("1 (Type: `Int`)")

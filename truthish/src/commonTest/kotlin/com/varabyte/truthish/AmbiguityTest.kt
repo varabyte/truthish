@@ -1,6 +1,7 @@
 package com.varabyte.truthish
 
 import com.varabyte.truthish.failure.assertSubstrings
+import com.varabyte.truthish.assertions.*
 import kotlin.test.Test
 
 class AmbiguityTest {
@@ -17,15 +18,15 @@ class AmbiguityTest {
     @Test
     fun extraInformationShownIfToStringIsAmbiguous() {
         assertThrows<AssertionError> {
-            assertThat(ClassA("x")).isEqualTo(ClassB("x"))
+            assertThat<Any>(ClassA("x")).isEqualTo(ClassB("x"))
         }.assertSubstrings("x (Type: `ClassB`)", "x (Type: `ClassA`)")
 
         assertThrows<AssertionError> {
-            assertThat(ClassA("x")).isEqualTo("x")
+            assertThat<Any>(ClassA("x")).isEqualTo("x")
         }.assertSubstrings("\"x\" (Type: `String`)", "x (Type: `ClassA`)")
 
         assertThrows<AssertionError> {
-            assertThat("x").isEqualTo(ClassB("x"))
+            assertThat<Any>("x").isEqualTo(ClassB("x"))
         }.assertSubstrings("x (Type: `ClassB`)", "\"x\" (Type: `String`)")
 
         assertThrows<AssertionError> {
@@ -40,14 +41,14 @@ class AmbiguityTest {
     @Test
     fun anonymousTypesAreReportedAsAnonymous() {
         assertThrows<AssertionError> {
-            assertThat(object { override fun toString() = "x" }).isEqualTo("x")
+            assertThat<Any>(object { override fun toString() = "x" }).isEqualTo("x")
         }.assertSubstrings("\"x\" (Type: `String`)", "x (Type: `<anonymous>`)")
     }
 
     @Test
     fun mapEntriesAndPairsPrintTheSameButReportTheirTypes() {
         assertThrows<AssertionError> {
-            assertThat(TestEntry("a", 1)).isEqualTo("a" to 1)
+            assertThat<Any>(TestEntry("a", 1)).isEqualTo("a" to 1)
         }.assertSubstrings("\"a\" to 1 (Type: `Pair`)", "\"a\" to 1 (Type: `TestEntry`)")
     }
 }

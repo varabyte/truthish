@@ -5,12 +5,7 @@ import com.varabyte.truthish.failure.MultipleReportsError
 import com.varabyte.truthish.failure.Summaries
 import com.varabyte.truthish.failure.assertSubstrings
 import com.varabyte.truthish.failure.withMessage
-import com.varabyte.truthish.subjects.comparingElementsUsing
-import com.varabyte.truthish.subjects.comparingValuesUsing
-import com.varabyte.truthish.subjects.containsAllIn
-import com.varabyte.truthish.subjects.containsAnyIn
-import com.varabyte.truthish.subjects.containsExactly
-import com.varabyte.truthish.subjects.containsNoneIn
+import com.varabyte.truthish.assertions.*
 import kotlin.test.Test
 
 class CorrespondenceAsserts {

@@ -3,21 +3,10 @@ package com.varabyte.truthish
 import com.varabyte.truthish.failure.*
 import com.varabyte.truthish.subjects.*
 
-fun assertThat(actual: Any?) = AssertionEntryPoint.that(actual)
-fun assertThat(actual: Any) = AssertionEntryPoint.that(actual)
-fun <T: Comparable<T>> assertThat(actual: T) = AssertionEntryPoint.that(actual)
-fun assertThat(actual: Boolean) = AssertionEntryPoint.that(actual)
-fun assertThat(actual: Byte) = AssertionEntryPoint.that(actual)
-fun assertThat(actual: Short) = AssertionEntryPoint.that(actual)
-fun assertThat(actual: Int) = AssertionEntryPoint.that(actual)
-fun assertThat(actual: Long) = AssertionEntryPoint.that(actual)
-fun assertThat(actual: Float) = AssertionEntryPoint.that(actual)
-fun assertThat(actual: Double) = AssertionEntryPoint.that(actual)
-fun assertThat(actual: String) = AssertionEntryPoint.that(actual)
-fun assertThat(actual: Throwable) = AssertionEntryPoint.that(actual)
-fun <T, I: Iterable<T>> assertThat(actual: I) = AssertionEntryPoint.that(actual)
-fun <K, V, T: Map<K, V>> assertThat(actual: T) = AssertionEntryPoint.that(actual)
-fun <T, S: Sequence<T>> assertThat(actual: S) = AssertionEntryPoint.that(actual)
+fun <T> assertThat(actual: T) = AssertionEntryPoint.that(actual)
+fun <T> assertThat(actual: Iterable<T>) = AssertionEntryPoint.that(actual)
+fun <K, V> assertThat(actual: Map<K, V>) = AssertionEntryPoint.that(actual)
+fun <T> assertThat(actual: Sequence<T>) = AssertionEntryPoint.that(actual)
 fun <T> assertThat(actual: Array<T>) = AssertionEntryPoint.that(actual)
 fun assertThat(actual: BooleanArray) = AssertionEntryPoint.that(actual)
 fun assertThat(actual: ByteArray) = AssertionEntryPoint.that(actual)
@@ -161,5 +150,5 @@ inline fun <reified T : Throwable> assertThrows(message: String? = null, block: 
     val report = Report(summary, details)
 
     // Keep the unexpected exception as the cause, since its message and stack trace are usually what's needed to debug
-    throw AssertionWithCauseError(report.toString(), cause = unexpectedException)
+    throw AssertionError(report.toString(), unexpectedException)
 }

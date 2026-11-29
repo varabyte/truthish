@@ -1,6 +1,7 @@
 package com.varabyte.truthish.failure
 
 import com.varabyte.truthish.assertThat
+import com.varabyte.truthish.assertions.*
 import com.varabyte.truthish.util.diff.LineDiff
 import kotlin.test.Test
 

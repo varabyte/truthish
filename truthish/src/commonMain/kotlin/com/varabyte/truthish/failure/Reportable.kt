@@ -96,9 +96,9 @@ fun <R : Reportable> R.valueOf(valueOf: String): R {
  * Copies [other]'s message, name and failure strategy, so this subject reports failures like it would.
  *
  * This pattern is useful if you are exposing a child subject from a parent subject. For example, imagine you created a
- * custom `UserSubject` and wanted to return a child `StringSubject` representing the user's name. You could write:
+ * custom `UserSubject` and wanted to return a child `Subject<String>` representing the user's name. You could write:
  * ```
- * fun hasNameThat() = StringSubject(user.name).derivedFrom(this).valueOf("User.name")
+ * fun hasNameThat() = Subject(user.name).derivedFrom(this).valueOf("User.name")
  * ```
  */
 fun <R : Reportable> R.derivedFrom(other: Reportable): R {

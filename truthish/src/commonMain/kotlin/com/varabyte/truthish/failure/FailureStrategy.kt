@@ -43,6 +43,10 @@ class DeferredStrategy(private val summary: String? = null) : FailureStrategy {
     // e.g. at 1 test.kexe 0x104adf41f kfun:com.varabyte.truthish.AssertAllTest#assertAllCallstacksAreCorrect(){} + 1847 (/Users/d9n/Code/1p/truthish/src/commonTest/kotlin/com/varabyte/truthish/AssertAllTest.kt:133:21)
     private val knCallstackRegex = Regex("\\s+at.+kfun:(.+)")
 
+    // Truthish's own frames, e.g. JVM: `com.varabyte.truthish.assertions.StringAssertionsKt.isEqualTo(...)`, or for a
+    // top-level function in Kotlin/Native: `com.varabyte.truthish.assertions#isEqualTo__at__...`
+    private val truthishCallstackRegex = Regex("^com\\.varabyte\\.truthish\\.(assertions|failure|subjects)[.#]")
+
     // e.g. at protoOf.assertAllCallstacksAreCorrect_nyk2hi(/var/folders/5x/f_r3s2p53rx2l_lffc7m9nmw0000gn/T/_karma_webpack_413015/commons.js:29616)
     private val jsBrowserCallstackRegex = Regex("\\.js\\?")
 
@@ -64,8 +68,7 @@ class DeferredStrategy(private val summary: String? = null) : FailureStrategy {
             }
             ?.map { match -> match.groupValues[1] }
             ?.filterNot {
-                it.startsWith("com.varabyte.truthish.failure.")
-                        || it.startsWith("com.varabyte.truthish.subjects.")
+                truthishCallstackRegex.containsMatchIn(it)
                         || it.startsWith("kotlin.") // Kotlin/Native
             }
             ?.firstOrNull()

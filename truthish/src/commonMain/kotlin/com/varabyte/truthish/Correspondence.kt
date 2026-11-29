@@ -1,6 +1,8 @@
 package com.varabyte.truthish
 
-import com.varabyte.truthish.subjects.DoubleSubject
+import com.varabyte.truthish.assertions.comparingElementsUsing
+import com.varabyte.truthish.assertions.comparingValuesUsing
+import com.varabyte.truthish.assertions.isWithin
 import com.varabyte.truthish.subjects.IterableSubject
 import com.varabyte.truthish.subjects.MapSubject
 import kotlin.math.absoluteValue
@@ -86,7 +88,7 @@ class Correspondence<in A, in E>(
          * Each actual number is within [epsilon] of the expected number, e.g. to compare the results of floating point
          * math, which rarely land on exact values.
          *
-         * Like [DoubleSubject.isWithin], NaN never corresponds to anything.
+         * Like [isWithin] on a `Subject<Double>`, NaN never corresponds to anything.
          */
         fun within(epsilon: Double): Correspondence<Number, Number> {
             require(epsilon >= 0.0) { "Epsilon must be a non-negative number, but was $epsilon" }

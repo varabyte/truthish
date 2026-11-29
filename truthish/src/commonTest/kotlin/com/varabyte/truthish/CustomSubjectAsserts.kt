@@ -6,15 +6,15 @@ import com.varabyte.truthish.failure.Summaries
 import com.varabyte.truthish.failure.assertSubstrings
 import com.varabyte.truthish.failure.derivedFrom
 import com.varabyte.truthish.failure.valueOf
-import com.varabyte.truthish.subjects.NotNullSubject
-import com.varabyte.truthish.subjects.StringSubject
+import com.varabyte.truthish.assertions.*
+import com.varabyte.truthish.subjects.Subject
 import kotlin.test.Test
 
 class CustomSubjectAsserts {
     class Person(val name: String)
 
-    class PersonSubject(private val person: Person) : NotNullSubject<Person>(person) {
-        fun hasName(name: String) = StringSubject(person.name).derivedFrom(this).valueOf("Person.name").isEqualTo(name)
+    class PersonSubject(private val person: Person) : Subject<Person>(person) {
+        fun hasName(name: String) = Subject(person.name).derivedFrom(this).valueOf("Person.name").isEqualTo(name)
     }
 
     private fun AssertionEntryPoint.that(person: Person) = prepare(PersonSubject(person))

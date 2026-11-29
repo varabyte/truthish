@@ -1,173 +1,36 @@
 package com.varabyte.truthish.subjects
 
-import com.varabyte.truthish.Correspondence
 import com.varabyte.truthish.failure.Details
 import com.varabyte.truthish.failure.DetailsFor
-import com.varabyte.truthish.failure.Report
 import com.varabyte.truthish.failure.StringifierContext
-import com.varabyte.truthish.failure.Summaries
 import com.varabyte.truthish.failure.Truncators
-import com.varabyte.truthish.util.truncate.Truncator
 import com.varabyte.truthish.util.truncate.Anchor
 import com.varabyte.truthish.util.truncate.Truncation
+import com.varabyte.truthish.util.truncate.Truncator
 
 internal val KeepStartContext = StringifierContext(Truncation.Anchored(Anchor.CenteredOn(0)))
 
-@Suppress("NAME_SHADOWING")
-open class IterableSubject<T>(actual: Iterable<T>) : NotNullSubject<Iterable<T>>(actual) {
-    private val actual = IterableSnapshot(actual)
+/**
+ * A subject for an iterable, which it reads only once, since some can't be read twice (e.g. a sequence).
+ */
+open class IterableSubject<T>(actual: Iterable<T>) : Subject<Iterable<T>>(actual) {
+    internal val actualSnapshot = IterableSnapshot(actual)
 
-    private val asserter = ContainmentAsserter<T, T>(this, this.actual, ElementComparison.Equality)
-
-    /**
-     * Details for two unequal lists, both truncated around where they first differ, plus the elements each one lacks.
-     */
-    protected fun DetailsFor.expectedActualLists(expected: List<*>, actual: List<*>): Details {
-        val context = expected.createSharedContext(actual, Truncators.forCollections)
-        return expectedActual(expected, actual, expectedContext = context, actualContext = context)
-            .apply { addElementDifferences(expected, actual) }
-    }
-
-    /** Details for two unequal sets, plus the elements each one lacks. */
-    protected fun DetailsFor.expectedActualSets(expected: Set<*>, actual: Set<*>): Details {
-        return expectedActual(expected, actual).apply { addElementDifferences(expected, actual) }
-    }
-
-    /**
-     * Like [AnySubject.isEqualTo], except two lists or two sets also list the elements each one lacks, and two long
-     * lists are truncated around where they first differ.
-     */
-    fun isEqualTo(expected: Iterable<*>?) {
-        val original = actual.original
-        if (original == expected) return
-        val details = when {
-            expected is List<*> && original is List<*> -> DetailsFor.expectedActualLists(expected, original)
-            expected is Set<*> && original is Set<*> -> DetailsFor.expectedActualSets(expected, original)
-            // Use `snapshot` here, as in the else branch we could possibly be dealing with a one-shot sequence.
-            else -> DetailsFor.expectedActual(expected, actual.snapshot)
-        }
-        report(Report(Summaries.EXPECTED_EQUAL, details))
-    }
-
-    fun isEmpty() {
-        if (actual.list.isNotEmpty()) {
-            report(Report(Summaries.EXPECTED_COLLECTION_EMPTY, DetailsFor.actual(actual.snapshot)))
-        }
-    }
-
-    fun isNotEmpty() {
-        if (actual.list.isEmpty()) {
-            report(Report(Summaries.EXPECTED_COLLECTION_NOT_EMPTY))
-        }
-    }
-
-    fun hasSize(size: Int) {
-        val actualSize = actual.list.count()
-        if (actualSize != size) {
-            report(
-                Report(
-                    Summaries.EXPECTED_COLLECTION_SIZE,
-                    DetailsFor.expectedActual(size, actualSize).apply { add(DetailsFor.VALUE to actual.snapshot) }
-                )
-            )
-        }
-    }
-
-    fun contains(element: T) = asserter.contains(element)
-
-    fun doesNotContain(element: T) = asserter.doesNotContain(element)
-
-    fun hasNoDuplicates() {
-        val duplicates = actual.list.groupingBy { it }.eachCount().filter { it.value > 1 }
-        if (duplicates.isNotEmpty()) {
-            // Show both copies of the first duplicate as an example. Others, if any, are still listed in full under
-            // Duplicates.
-            val seen = mutableSetOf<T>()
-            // `add` returns false for an element that was already seen
-            val repeatIndex = actual.list.indexOfFirst { !seen.add(it) }
-            val originalIndex = actual.list.indexOf(actual.list[repeatIndex])
-            val firstDuplicateContext = StringifierContext(
-                Truncation.Anchored(Anchor.CenteredOn(originalIndex), Anchor.CenteredOn(repeatIndex))
-            )
-            report(
-                Report(
-                    Summaries.EXPECTED_COLLECTION_NO_DUPLICATES,
-                    Details().apply {
-                        add(DetailsFor.VALUE to actual.snapshot, firstDuplicateContext)
-                        add(DetailsFor.DUPLICATES to duplicates.map { it.key }.toList(), KeepStartContext)
-                    }
-                )
-            )
-        }
-    }
-
-    fun containsAnyIn(other: Iterable<T>) = asserter.containsAnyIn(other)
-
-    fun containsAnyIn(vararg elements: T) = containsAnyIn(elements.asIterable())
-
-    fun containsAllIn(other: Iterable<T>): ConsecutiveOrderedAsserter = asserter.containsAllIn(other)
-
-    fun containsAllIn(vararg elements: T) = containsAllIn(elements.asIterable())
-
-    fun containsNoneIn(other: Iterable<T>) = asserter.containsNoneIn(other)
-
-    fun containsNoneIn(vararg elements: T) = containsNoneIn(elements.asIterable())
-
-    fun containsExactly(other: Iterable<T>): OrderedAsserter = asserter.containsExactly(other)
-
-    fun containsExactly(vararg elements: T) = containsExactly(elements.asIterable())
-
-    /**
-     * Checks that each element is less than or equal to the next one, according to [comparator].
-     *
-     * For elements that are [Comparable], see also the overload that takes no comparator.
-     *
-     * @param strict If true, each element must be strictly less than the next one, so equal neighbors fail. In other
-     *   words, a strictly ordered collection has no duplicates.
-     */
-    fun isInOrder(comparator: Comparator<in T>, strict: Boolean = false) {
-        val list = actual.list
-        val index = list.indices.drop(1).firstOrNull { i ->
-            val comparison = comparator.compare(list[i - 1], list[i])
-            if (strict) comparison >= 0 else comparison > 0
-        } ?: return
-
-        report(
-            Report(
-                if (strict) Summaries.EXPECTED_COLLECTION_STRICTLY_SORTED else Summaries.EXPECTED_COLLECTION_SORTED,
-                Details().apply {
-                    add(DetailsFor.VALUE to actual.snapshot, (index - 1).toCenteredOnContext())
-                    add(DetailsFor.OUT_OF_ORDER to listOf(list[index - 1], list[index]))
-                }
-            )
-        )
-    }
-
-    /**
-     * Register a [correspondence] which allows transforming this collection's elements before comparing them.
-     *
-     * For example:
-     * ```
-     * assertThat(errors)
-     *     .comparingElementsUsing(Correspondence.contains)
-     *     .containsExactly("unresolved", "cannot be reassigned")
-     * ```
-     */
-    fun <E> comparingElementsUsing(correspondence: Correspondence<T, E>) =
-        CorrespondenceSubject(this, actual, correspondence)
+    internal val asserter = ContainmentAsserter<T, T>(this, actualSnapshot, ElementComparison.Equality)
 }
 
 /**
- * Creates a context centered on the element at [index], or one that keeps both ends if it's `null`.
- *
- * If that element appears more than once in this list, any copy could be the one that matters (e.g. an unmatched
- * duplicate), so the context shows the first two copies instead.
+ * Details for two unequal lists, both truncated around where they first differ, plus the elements each one lacks.
  */
-internal fun <T> List<T>.anchorOnCopiesOf(index: Int?): StringifierContext {
-    if (index == null) return StringifierContext.Default
-    val copyIndices = indices.filter { this[it] == this[index] }
-    if (copyIndices.size < 2) return index.toCenteredOnContext()
-    return StringifierContext(Truncation.Anchored(Anchor.CenteredOn(copyIndices[0]), Anchor.CenteredOn(copyIndices[1])))
+internal fun DetailsFor.expectedActualLists(expected: List<*>, actual: List<*>): Details {
+    val context = expected.createSharedContext(actual, Truncators.forCollections)
+    return expectedActual(expected, actual, expectedContext = context, actualContext = context)
+        .apply { addElementDifferences(expected, actual) }
+}
+
+/** Details for two unequal sets, plus the elements each one lacks. */
+internal fun DetailsFor.expectedActualSets(expected: Set<*>, actual: Set<*>): Details {
+    return expectedActual(expected, actual).apply { addElementDifferences(expected, actual) }
 }
 
 /**
@@ -250,36 +113,6 @@ private fun Details.addElementDifferences(expected: Iterable<*>, actual: Iterabl
     if (missing.isNotEmpty()) add(DetailsFor.MISSING to missing, KeepStartContext)
     if (extraneous.isNotEmpty()) add(DetailsFor.EXTRANEOUS to extraneous, KeepStartContext)
 }
-
-fun <T> IterableSubject<T>.containsAnyIn(other: Array<T>) = containsAnyIn(*other)
-fun <T> IterableSubject<T>.containsAllIn(other: Array<T>) = containsAllIn(*other)
-fun <T> IterableSubject<T>.containsNoneIn(other: Array<T>) = containsNoneIn(*other)
-fun <T> IterableSubject<T>.containsExactly(other: Array<T>) = containsExactly(*other)
-
-/**
- * Checks that each element is less than or equal to the next one.
- *
- * @param strict If true, each element must be strictly less than the next one, so equal neighbors fail. In other
- *   words, a strictly ordered collection has no duplicates.
- */
-fun <T : Comparable<T>> IterableSubject<T>.isInOrder(strict: Boolean = false) = isInOrder(naturalOrder(), strict)
-
-/**
- * Like [IterableSubject.comparingElementsUsing], for a one-off correspondence written inline.
- *
- * ```
- * assertThat(words)
- *     .comparingElementsUsing("has length") { word, length: Int -> word.length == length }
- *     .containsExactly(3, 5)
- * ```
- *
- * @param description What an actual element does to the expected element it corresponds to, e.g. "has length".
- *   See [Correspondence] for how it's used.
- */
-fun <T, E> IterableSubject<T>.comparingElementsUsing(
-    description: String,
-    predicate: (actual: T, expected: E) -> Boolean,
-) = comparingElementsUsing(Correspondence(description, predicate))
 
 /**
  * Lets an assertion that passed also check that elements appear in the expected order, via [inOrder].

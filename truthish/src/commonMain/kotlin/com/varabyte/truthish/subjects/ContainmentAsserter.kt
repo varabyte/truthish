@@ -443,3 +443,16 @@ private class Matching<A, E>(
         return expected.indices.filter { e -> !tryPair(e) }
     }
 }
+
+/**
+ * Creates a context centered on the element at [index], or one that keeps both ends if it's `null`.
+ *
+ * If that element appears more than once in this list, any copy could be the one that matters (e.g. an unmatched
+ * duplicate), so the context shows the first two copies instead.
+ */
+private fun <T> List<T>.anchorOnCopiesOf(index: Int?): StringifierContext {
+    if (index == null) return StringifierContext.Default
+    val copyIndices = indices.filter { this[it] == this[index] }
+    if (copyIndices.size < 2) return index.toCenteredOnContext()
+    return StringifierContext(Truncation.Anchored(Anchor.CenteredOn(copyIndices[0]), Anchor.CenteredOn(copyIndices[1])))
+}
