@@ -58,6 +58,6 @@ fun Report.assertSubstrings(vararg substrings: String) {
 /**
  * @see [Report.assertSubstrings]
  */
-internal fun AssertionError.assertSubstrings(vararg substrings: String) {
+fun AssertionError.assertSubstrings(vararg substrings: String) {
     message.orEmpty().assertContains(substrings)
 }
