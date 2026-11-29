@@ -1,5 +1,6 @@
 package com.varabyte.truthish.subjects
 
+import com.varabyte.truthish.MismatchExplainer
 import com.varabyte.truthish.failure.AnyStringifier
 import com.varabyte.truthish.failure.Details
 import com.varabyte.truthish.failure.DetailsFor
@@ -9,6 +10,8 @@ import com.varabyte.truthish.failure.StringifierContext
 import com.varabyte.truthish.failure.Summaries
 import com.varabyte.truthish.failure.ValueStringifier
 import com.varabyte.truthish.failure.joinAsBlocks
+import com.varabyte.truthish.failure.withHangingIndent
+import com.varabyte.truthish.invokeSafely
 import com.varabyte.truthish.util.truncate.Anchor
 import com.varabyte.truthish.util.truncate.Truncation
 
@@ -65,7 +68,9 @@ private class PairingResult<A, E>(
      *
      * If each list only has a single element, that is a clean pair. More represents an ambiguous pairing.
      */
-    class Mismatch<A, E>(val expected: List<E>, val actual: List<A>)
+    class Mismatch<A, E>(val expected: List<E>, val actual: List<A>) {
+        val isAmbiguous get() = expected.size > 1 || actual.size > 1
+    }
 
     companion object {
         /**
@@ -134,12 +139,19 @@ private class PairingResult<A, E>(
  *          User(id=4, name=Dee, age=51)
  * but was  User(id=4, name=Diana, age=52)
  * ```
+ *
+ * followed, for a clean pair, by [explainer]'s explanation, if any, e.g. `→ age is off by 2`.
  */
-private fun PairingResult.Mismatch<*, *>.render(): String {
-    fun List<*>.renderUnder(label: String) = mapIndexed { i, element ->
-        (if (i == 0) label else " ".repeat(label.length)) + ValueStringifier.createFor(element).render()
-    }
-    return (expected.renderUnder("expected ") + actual.renderUnder("but was  ")).joinToString("\n")
+private fun <A, E> PairingResult.Mismatch<A, E>.render(explainer: MismatchExplainer<A, E>?): String {
+    fun List<*>.renderUnder(label: String) =
+        joinToString("\n") { ValueStringifier.createFor(it).render() }.withHangingIndent(label)
+
+    val explanation = explainer?.takeUnless { isAmbiguous }?.invokeSafely(actual.single(), expected.single())
+    return listOfNotNull(
+        expected.renderUnder("expected "),
+        actual.renderUnder("but was  "),
+        explanation?.withHangingIndent("→ "),
+    ).joinToString("\n")
 }
 
 /**
@@ -151,6 +163,8 @@ private fun PairingResult.Mismatch<*, *>.render(): String {
  * @param interceptDetails Called with each failure's details before they're reported, e.g. to add a line.
  * @param pairing Links missing elements with the extraneous elements they were probably meant to be, so reports show
  *   them together in a Mismatch row. See [PairingResult].
+ * @param explainer Explains each mismatch that [pairing] pairs cleanly, i.e. one missing element with one extraneous
+ *   element.
  */
 @Suppress("NAME_SHADOWING")
 internal class ContainmentAsserter<A, E>(
@@ -159,10 +173,15 @@ internal class ContainmentAsserter<A, E>(
     private val comparison: ElementComparison<A, E>,
     private val interceptDetails: (Details) -> Unit = {},
     private val pairing: ((actual: A, expected: E) -> Boolean)? = null,
+    private val explainer: MismatchExplainer<A, E>? = null,
 ) {
     /** A copy of this asserter that pairs mismatched elements using [pairing]. */
     fun withPairing(pairing: (actual: A, expected: E) -> Boolean) =
-        ContainmentAsserter(parent, actual, comparison, interceptDetails, pairing)
+        ContainmentAsserter(parent, actual, comparison, interceptDetails, pairing, explainer)
+
+    /** A copy of this asserter that explains paired mismatches using [explainer]. */
+    fun withExplainer(explainer: MismatchExplainer<A, E>) =
+        ContainmentAsserter(parent, actual, comparison, interceptDetails, pairing, explainer)
 
     fun contains(expected: E) {
         if (actual.list.none { comparison.matches(it, expected) }) {
@@ -279,7 +298,11 @@ internal class ContainmentAsserter<A, E>(
                     addLeftovers(DetailsFor.EXTRANEOUS, DetailsFor.POSSIBLY_EXTRANEOUS, extraneous, actual.list)
                     val mismatches = pairingResult?.mismatches.orEmpty()
                     if (mismatches.isNotEmpty()) {
-                        add(DetailsFor.MISMATCH to AnyStringifier(mismatches.map { it.render() }.joinAsBlocks()))
+                        val rendered = mismatches.map { it.render(explainer) }.joinAsBlocks()
+                        add(DetailsFor.MISMATCH to AnyStringifier(rendered))
+                    }
+                    if (explainer != null && mismatches.any { it.isAmbiguous }) {
+                        addNote("some mismatches could pair with more than one element, so they weren't explained")
                     }
                 }
             )

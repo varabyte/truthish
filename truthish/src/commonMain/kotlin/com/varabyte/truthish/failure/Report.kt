@@ -181,14 +181,21 @@ class Details internal constructor(
  */
 internal fun List<String>.joinAsBlocks(): String {
     singleOrNull()?.let { return it }
-    return joinToString("\n") { block ->
-        block.lines().withIndex().joinToString("\n") { (index, line) ->
-            when {
-                index == 0 -> "• $line"
-                // Leave blank lines empty instead of filling them with trailing spaces
-                line.isEmpty() -> line
-                else -> "  $line"
-            }
+    return joinToString("\n") { block -> block.withHangingIndent("• ") }
+}
+
+/**
+ * Starts this text with [marker] and indents its later lines to line up after it, e.g. `"→ "` followed by a multi-line
+ * explanation.
+ */
+internal fun String.withHangingIndent(marker: String): String {
+    val indent = " ".repeat(marker.length)
+    return lines().withIndex().joinToString("\n") { (index, line) ->
+        when {
+            index == 0 -> "$marker$line"
+            // Leave blank lines empty instead of filling them with trailing spaces
+            line.isEmpty() -> line
+            else -> "$indent$line"
         }
     }
 }
