@@ -9,6 +9,7 @@ import com.varabyte.truthish.failure.Reportable
 import com.varabyte.truthish.failure.StringifierContext
 import com.varabyte.truthish.failure.Summaries
 import com.varabyte.truthish.failure.ValueStringifier
+import com.varabyte.truthish.failure.findSimpleName
 import com.varabyte.truthish.failure.joinAsBlocks
 import com.varabyte.truthish.failure.withHangingIndent
 import com.varabyte.truthish.invokeSafely
@@ -57,11 +58,13 @@ internal sealed interface ElementComparison<in A, in E> {
  * @property mismatches In the order of their first expected element.
  * @property extraneous The extraneous leftovers that weren't paired.
  * @property missing The missing leftovers that weren't paired.
+ * @property predicateFailures Each distinct exception the pairing predicate threw, with the first pair it threw for.
  */
 private class PairingResult<A, E>(
     val mismatches: List<Mismatch<A, E>>,
     val extraneous: Leftovers,
     val missing: Leftovers,
+    val predicateFailures: List<PredicateFailure<A, E>>,
 ) {
     /**
      * Missing elements and extraneous elements that were paired explicitly via a user-specified predicate.
@@ -71,6 +74,9 @@ private class PairingResult<A, E>(
     class Mismatch<A, E>(val expected: List<E>, val actual: List<A>) {
         val isAmbiguous get() = expected.size > 1 || actual.size > 1
     }
+
+    /** An exception the pairing predicate threw, and the pair it was evaluating. */
+    class PredicateFailure<A, E>(val actual: A, val expected: E, val exception: Exception)
 
     companion object {
         /**
@@ -95,10 +101,18 @@ private class PairingResult<A, E>(
             // when they link to the same extraneous element (directly or through others).
             val groups = Groups(missingIndices.size)
 
+            val predicateFailures = mutableListOf<PredicateFailure<A, E>>()
+            fun isLinked(a: A, e: E) = try {
+                pairing(a, e)
+            } catch (ex: Exception) {
+                predicateFailures.add(PredicateFailure(a, e, ex))
+                false
+            }
+
             val isMissingLinked = BooleanArray(missingIndices.size)
             // For each extraneous element, a missing element it's linked to, whose group it joins, or null if none
             val linkedMissing = extraneousIndices.map { a ->
-                val links = missingIndices.indices.filter { m -> pairing(actual[a], expected[missingIndices[m]]) }
+                val links = missingIndices.indices.filter { m -> isLinked(actual[a], expected[missingIndices[m]]) }
                 links.forEach { m ->
                     isMissingLinked[m] = true
                     groups.merge(m, links.first())
@@ -126,6 +140,8 @@ private class PairingResult<A, E>(
                     extraneous.choices,
                 ),
                 missing = Leftovers(missingIndices.filterIndexed { m, _ -> !isMissingLinked[m] }, missing.choices),
+                // One bad element can make the predicate throw for every pair it's in, so show each failure once
+                predicateFailures = predicateFailures.distinctBy { it.exception::class to it.exception.message },
             )
         }
     }
@@ -152,6 +168,27 @@ private fun <A, E> PairingResult.Mismatch<A, E>.render(explainer: MismatchExplai
         actual.renderUnder("but was  "),
         explanation?.withHangingIndent("→ "),
     ).joinToString("\n")
+}
+
+/**
+ * Renders these failures, each with the pair it was evaluating, e.g.
+ *
+ * ```
+ * the pairing predicate threw when evaluating these pairs:
+ * IllegalArgumentException → no email
+ *   actual   User(id=2, name=Bob, email=null)
+ *   expected User(id=1, name=Annie, email=ANN@a.com)
+ * ```
+ */
+private fun List<PairingResult.PredicateFailure<*, *>>.render(): String {
+    val lines = mutableListOf("the pairing predicate threw when evaluating these pairs:")
+    forEach { failure ->
+        val name = failure.exception::class.findSimpleName() ?: "Exception"
+        lines.add(name + failure.exception.message?.let { " → $it" }.orEmpty())
+        lines.add("  actual   " + ValueStringifier.createFor(failure.actual).render())
+        lines.add("  expected " + ValueStringifier.createFor(failure.expected).render())
+    }
+    return lines.joinToString("\n")
 }
 
 /**
@@ -301,6 +338,7 @@ internal class ContainmentAsserter<A, E>(
                         val rendered = mismatches.map { it.render(explainer) }.joinAsBlocks()
                         add(DetailsFor.MISMATCH to AnyStringifier(rendered))
                     }
+                    pairingResult?.predicateFailures?.takeIf { it.isNotEmpty() }?.let { addNote(it.render()) }
                     if (explainer != null && mismatches.any { it.isAmbiguous }) {
                         addNote("some mismatches could pair with more than one element, so they weren't explained")
                     }

@@ -124,10 +124,12 @@ class PairingAsserts {
     @Test
     fun matchedElementsAreNeverPaired() {
         val ann = User(1, "Ann", 30)
+        val evaluated = mutableListOf<User>()
         assertThrows<AssertionError> {
             assertThat(listOf(ann, ann, User(2, "Bob", 41)))
                 .pairingMismatchesWhen { actual, expected ->
-                    check(actual != ann && expected != ann) { "matched elements should never be paired" }
+                    evaluated.add(actual)
+                    evaluated.add(expected)
                     actual.id == expected.id
                 }
                 .containsExactly(ann, ann, User(2, "Bob", 40))
@@ -135,6 +137,7 @@ class PairingAsserts {
             DetailsFor.MISMATCH, "expected User(id=2, name=Bob, age=40)",
             "but was  User(id=2, name=Bob, age=41)",
         )
+        assertThat(evaluated).doesNotContain(ann)
     }
 
     @Test
@@ -253,6 +256,78 @@ class PairingAsserts {
                 .explainingMismatchesWith { _, _ -> throw IllegalArgumentException() }
                 .containsExactly(User(2, "Bob", 40))
         }.assertSubstrings("→ explanation threw IllegalArgumentException\n")
+    }
+
+    @Test
+    fun pairingPredicateExceptionsAreNotedOnce() {
+        data class Contact(val id: Int, val name: String, val email: String?)
+
+        fun String?.normalizedEmail(): String {
+            val email = requireNotNull(this) { "no email" }.lowercase()
+            check('@' in email) { "no @ in $email" }
+            return email
+        }
+
+        val e = assertThrows<AssertionError> {
+            assertThat(listOf(Contact(1, "Ann", "ann@a.com"), Contact(2, "Bob", null), Contact(5, "Eve", "eve-at-a.com")))
+                .pairingMismatchesWhen { actual, expected ->
+                    actual.email.normalizedEmail() == expected.email.normalizedEmail()
+                }
+                .containsExactly(
+                    Contact(1, "Annie", "ANN@a.com"),
+                    Contact(2, "Bob", "bob@a.com"),
+                    Contact(5, "Eve", "eve@a.com"),
+                )
+        }
+        assertThat(e.message!!).isEqualTo(
+            """
+            A collection did not contain exactly the expected element(s)
+
+            Expected exactly all elements from: [ Contact(id=1, name=Annie, email=ANN@a.com), Contact(id=2, name=Bob, email=bob@a.com), Contact(id=5, name=Eve, email=eve@a.com) ]
+            But was                           : [ Contact(id=1, name=Ann, email=ann@a.com), Contact(id=2, name=Bob, email=null), Contact(id=5, name=Eve, email=eve-at-a.com) ]
+            Missing                           : [ Contact(id=2, name=Bob, email=bob@a.com), Contact(id=5, name=Eve, email=eve@a.com) ]
+            Extraneous                        : [ Contact(id=2, name=Bob, email=null), Contact(id=5, name=Eve, email=eve-at-a.com) ]
+            Mismatch                          : expected Contact(id=1, name=Annie, email=ANN@a.com)
+                                                but was  Contact(id=1, name=Ann, email=ann@a.com)
+            Note                              : The pairing predicate threw when evaluating these pairs:
+                                                IllegalArgumentException → no email
+                                                  actual   Contact(id=2, name=Bob, email=null)
+                                                  expected Contact(id=1, name=Annie, email=ANN@a.com)
+                                                IllegalStateException → no @ in eve-at-a.com
+                                                  actual   Contact(id=5, name=Eve, email=eve-at-a.com)
+                                                  expected Contact(id=1, name=Annie, email=ANN@a.com)
+
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun pairingPredicateExceptionsWithoutAMessageShowJustTheirType() {
+        val e = assertThrows<AssertionError> {
+            assertThat(listOf(User(1, "Ann", 31), User(2, "Bob", 41)))
+                .pairingMismatchesWhen { actual, expected ->
+                    if (actual.name == "Ann" && expected.name == "Bob") throw UnsupportedOperationException()
+                    actual.id == expected.id
+                }
+                .containsExactly(User(1, "Ann", 30), User(2, "Bob", 40))
+        }
+        assertThat(e.message!!).isEqualTo(
+            """
+            A collection did not contain exactly the expected element(s)
+
+            Expected exactly all elements from: [ User(id=1, name=Ann, age=30), User(id=2, name=Bob, age=40) ]
+            But was                           : [ User(id=1, name=Ann, age=31), User(id=2, name=Bob, age=41) ]
+            Mismatch                          : • expected User(id=1, name=Ann, age=30)
+                                                  but was  User(id=1, name=Ann, age=31)
+                                                • expected User(id=2, name=Bob, age=40)
+                                                  but was  User(id=2, name=Bob, age=41)
+            Note                              : The pairing predicate threw when evaluating these pairs:
+                                                UnsupportedOperationException
+                                                  actual   User(id=1, name=Ann, age=31)
+                                                  expected User(id=2, name=Bob, age=40)
+
+            """.trimIndent()
+        )
     }
 
     @Test
