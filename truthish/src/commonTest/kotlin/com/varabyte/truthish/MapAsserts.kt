@@ -117,8 +117,13 @@ class MapAsserts {
             }.assertSubstrings(Summaries.EXPECTED_COLLECTION_NOT_CONTAINS, "'e' to 101")
 
             assertThrows<AssertionError> {
-                assertThat(asciiMap).containsAllIn('a' to 122, 'z' to 122)
-            }.assertSubstrings(Summaries.EXPECTED_COLLECTION_CONTAINS, DetailsFor.MISSING, "[ 'a' to 122 ]")
+                assertThat(asciiMap).containsAllIn('a' to 122, 'z' to 122, '0' to 0)
+            }.assertSubstrings(
+                Summaries.EXPECTED_COLLECTION_CONTAINS,
+                DetailsFor.MISSING, "'0' to 0",
+                DetailsFor.MISMATCH, "expected 'a' to 122",
+                "but was  'a' to 97",
+            )
 
             assertThrows<AssertionError> {
                 assertThat(asciiMap).containsAllIn('z' to 122, 'a' to 97).inOrder()
@@ -136,6 +141,34 @@ class MapAsserts {
                 DetailsFor.BUT_WAS, "{ 'a' to 97 }",
             )
         }
+    }
+
+    @Test
+    fun entriesArePairedByKey() {
+        val e = assertThrows<AssertionError> {
+            assertThat(mapOf("apple" to 1, "pear" to 3, "kiwi" to 4))
+                .containsExactly(mapOf("apple" to 1, "pear" to 2, "plum" to 5))
+        }
+        assertThat(e.message!!).isEqualTo(
+            """
+            A collection did not contain exactly the expected element(s)
+
+            Expected exactly all elements from: { "apple" to 1, "pear" to 2, "plum" to 5 }
+            But was                           : { "apple" to 1, "pear" to 3, "kiwi" to 4 }
+            Missing                           : [ "plum" to 5 ]
+            Extraneous                        : [ "kiwi" to 4 ]
+            Mismatch                          : expected "pear" to 2
+                                                but was  "pear" to 3
+
+            """.trimIndent()
+        )
+
+        assertThrows<AssertionError> {
+            assertThat(mapOf("apple" to 1, "pear" to 3)).contains("pear" to 2)
+        }.assertSubstrings(
+            DetailsFor.MISMATCH, "expected \"pear\" to 2",
+            "but was  \"pear\" to 3",
+        )
     }
 
     @Test

@@ -23,4 +23,9 @@ internal fun <K, V> Map<K, V>.toIterable(): Iterable<Pair<K, V>> = entries.map {
  * assertThat(map.values).containsAllIn(97, 122)
  * ```
  */
-class MapSubject<K, V>(internal val actualMap: Map<K, V>) : IterableSubject<Pair<K, V>>(actualMap.toIterable())
+class MapSubject<K, V>(internal val actualMap: Map<K, V>) : IterableSubject<Pair<K, V>>(
+    actualMap.toIterable(),
+    // Maps are already keyed, so let's take advantage of that by registering a default pairing for them
+    // This has the effect of highlighting differing expected / actual values that have the same key
+    pairing = { actual, expected -> actual.first == expected.first },
+)
