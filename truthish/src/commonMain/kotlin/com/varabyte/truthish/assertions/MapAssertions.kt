@@ -9,7 +9,6 @@ import com.varabyte.truthish.subjects.CorrespondenceSubject
 import com.varabyte.truthish.subjects.IterableSnapshot
 import com.varabyte.truthish.subjects.KeepStartContext
 import com.varabyte.truthish.subjects.MapSubject
-import com.varabyte.truthish.subjects.addMismatchRow
 import com.varabyte.truthish.subjects.toCenteredOnContext
 import com.varabyte.truthish.subjects.toIterable
 import com.varabyte.truthish.util.truncate.Anchor
@@ -47,7 +46,7 @@ fun <K, V> MapSubject<K, V>.isEqualTo(expected: Map<K, V>) {
                     if (extraneous.isNotEmpty()) {
                         add(DetailsFor.EXTRANEOUS to extraneous.toMap(), KeepStartContext)
                     }
-                    addMismatchRow(mismatches)
+                    addMismatches(mismatches)
                 }
             )
         )

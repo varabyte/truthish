@@ -282,6 +282,52 @@ class ReportTest {
     }
 
     @Test
+    fun mismatchesAreShownInPairs() {
+        val details = Details(listOf("A" to 1))
+        details.addMismatches(listOf(3 to 2, 6 to 4)) { actual, expected -> "off by ${actual - expected}" }
+
+        assertThat(Report("Summary", details).toString()).isEqualTo(
+            """
+            Summary
+
+            A       : 1
+            Mismatch: • expected 2
+                        but was  3
+                        → off by 1
+                      • expected 4
+                        but was  6
+                        → off by 2
+
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun mismatchesAddedTwiceShareOneRow() {
+        val details = Details(listOf("A" to 1))
+        details.addMismatches(listOf(3 to 2)) { actual, expected -> "off by ${actual - expected}" }
+        details.addNote("a note")
+        details.addMismatches(listOf("b" to "a"))
+        details.add("B" to 2)
+
+        assertThat(Report("Summary", details).toString()).isEqualTo(
+            """
+            Summary
+
+            A       : 1
+            B       : 2
+            Mismatch: • expected 2
+                        but was  3
+                        → off by 1
+                      • expected "a"
+                        but was  "b"
+            Note    : A note
+
+            """.trimIndent()
+        )
+    }
+
+    @Test
     fun findReturnsRawValues() {
         val details = Details(listOf("Number" to 1, "List" to listOf("a")))
 

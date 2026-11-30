@@ -1,5 +1,7 @@
 package com.varabyte.truthish.failure
 
+import com.varabyte.truthish.MismatchExplainer
+import com.varabyte.truthish.invokeSafely
 import com.varabyte.truthish.util.diff.LineDiff
 import com.varabyte.truthish.util.truncate.Truncation
 
@@ -135,13 +137,23 @@ class Details internal constructor(
 
     private val _items = items.toMutableList()
     private val notes = mutableListOf<String>()
+    private val shownMismatches = mutableListOf<String>()
+    private var hiddenMismatchCount = 0
 
-    /** All rows, ending with a single Note row that holds every note added via [addNote], if any. */
+    /**
+     * All rows, followed by a single Mismatch row that holds every mismatch added via [addMismatches] and a single Note
+     * row that holds every note added via [addNote], if any.
+     */
     val items: List<Pair<String, Any?>>
-        get() {
-            if (notes.isEmpty()) return _items
-            val noteText = notes.map { note -> note.replaceFirstChar { it.uppercase() } }.joinAsBlocks()
-            return _items + (DetailsFor.NOTE to AnyStringifier(noteText))
+        get() = buildList {
+            addAll(_items)
+            if (shownMismatches.isNotEmpty()) {
+                add(DetailsFor.MISMATCH to AnyStringifier(renderMismatches()))
+            }
+            if (notes.isNotEmpty()) {
+                val noteText = notes.map { note -> note.replaceFirstChar { it.uppercase() } }.joinAsBlocks()
+                add(DetailsFor.NOTE to AnyStringifier(noteText))
+            }
         }
 
     private val _contexts = contexts.toMutableMap()
@@ -159,6 +171,50 @@ class Details internal constructor(
     }
 
     /**
+     * Adds a Mismatch row, showing each expected value next to the actual value it was meant to be, e.g.
+     *
+     * ```
+     * Mismatch: expected User(id=2, name=Bob, age=40)
+     *           but was  User(id=2, name=Bob, age=41)
+     *           → age is off by 1
+     * ```
+     *
+     * A single mismatch is rendered as above, while several pairs are listed with bullet points. And if there are too
+     * many, the list is cut short, ending with e.g. `… (19 more mismatches)`. Mismatches from every call share one row,
+     * shown after the other rows.
+     *
+     * The `→ age is off by 1` above would have come from a passed-in `explainer`; otherwise, nothing would have been
+     * shown.
+     *
+     * @param pairs Each actual value, paired with the expected value it was meant to be, as `actual to expected`.
+     * @param explainer Explains how the two values of a pair differ, shown after them. See [MismatchExplainer].
+     */
+    fun <A, E> addMismatches(pairs: List<Pair<A, E>>, explainer: MismatchExplainer<A, E>? = null) {
+        addMismatches(pairs.map { (a, e) -> Mismatch(listOf(e), listOf(a)) }, explainer)
+    }
+
+    /**
+     * See the docs for the [addMismatches] that takes pairs.
+     */
+    internal fun <A, E> addMismatches(mismatches: List<Mismatch<A, E>>, explainer: MismatchExplainer<A, E>?) {
+        mismatches.forEach { mismatch ->
+            // Only the shown mismatches are rendered, so hidden ones never call the explainer
+            if (shownMismatches.size < Truncators.forCollections.maxElements) {
+                shownMismatches.add(mismatch.render(explainer))
+            } else {
+                hiddenMismatchCount++
+            }
+        }
+    }
+
+    private fun renderMismatches(): String = buildString {
+        append(shownMismatches.joinAsBlocks())
+        if (hiddenMismatchCount > 0) {
+            append("\n… ($hiddenMismatchCount more ${if (hiddenMismatchCount == 1) "mismatch" else "mismatches"})")
+        }
+    }
+
+    /**
      * @param context Optional [StringifierContext] associated with the value.
      */
     fun add(index: Int, element: Pair<String, Any?>, context: StringifierContext = StringifierContext.Default) {
@@ -173,6 +229,39 @@ class Details internal constructor(
         _items.add(element)
         _contexts[element.first] = context
     }
+}
+
+/**
+ * Expected values shown together with the actual values they were meant to be, in a Mismatch row.
+ *
+ * If there is exactly one of each, that is considered a clean pairing. Any more than that on either side is ambiguous,
+ * since any element in that case could be meant for any other.
+ */
+internal class Mismatch<A, E>(val expected: List<E>, val actual: List<A>) {
+    val isAmbiguous get() = expected.size > 1 || actual.size > 1
+}
+
+/**
+ * Renders this mismatch as lines of expected and actual values, e.g.
+ *
+ * ```
+ * expected User(id=4, name=Diana, age=50)
+ *          User(id=4, name=Dee, age=51)
+ * but was  User(id=4, name=Diana, age=52)
+ * ```
+ *
+ * followed, if a 1:1 match, by [explainer]'s explanation, if any, e.g. `→ age is off by 2`.
+ */
+private fun <A, E> Mismatch<A, E>.render(explainer: MismatchExplainer<A, E>?): String {
+    fun List<*>.renderUnder(label: String) =
+        joinToString("\n") { ValueStringifier.createFor(it).render() }.withHangingIndent(label)
+
+    val explanation = explainer?.takeUnless { isAmbiguous }?.invokeSafely(actual.single(), expected.single())
+    return listOfNotNull(
+        expected.renderUnder("expected "),
+        actual.renderUnder("but was  "),
+        explanation?.withHangingIndent("→ "),
+    ).joinToString("\n")
 }
 
 /**

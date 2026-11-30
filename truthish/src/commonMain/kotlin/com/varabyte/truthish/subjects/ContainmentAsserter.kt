@@ -4,16 +4,13 @@ import com.varabyte.truthish.MismatchExplainer
 import com.varabyte.truthish.failure.AnyStringifier
 import com.varabyte.truthish.failure.Details
 import com.varabyte.truthish.failure.DetailsFor
+import com.varabyte.truthish.failure.Mismatch
 import com.varabyte.truthish.failure.Report
 import com.varabyte.truthish.failure.Reportable
 import com.varabyte.truthish.failure.StringifierContext
 import com.varabyte.truthish.failure.Summaries
-import com.varabyte.truthish.failure.Truncators
 import com.varabyte.truthish.failure.ValueStringifier
 import com.varabyte.truthish.failure.findSimpleName
-import com.varabyte.truthish.failure.joinAsBlocks
-import com.varabyte.truthish.failure.withHangingIndent
-import com.varabyte.truthish.invokeSafely
 import com.varabyte.truthish.util.truncate.Anchor
 import com.varabyte.truthish.util.truncate.Truncation
 
@@ -67,15 +64,6 @@ private class PairingResult<A, E>(
     val missing: Leftovers,
     val predicateFailures: List<PredicateFailure<A, E>>,
 ) {
-    /**
-     * Missing elements and extraneous elements that were paired explicitly via a user-specified predicate.
-     *
-     * If each list only has a single element, that is a clean pair. More represents an ambiguous pairing.
-     */
-    class Mismatch<A, E>(val expected: List<E>, val actual: List<A>) {
-        val isAmbiguous get() = expected.size > 1 || actual.size > 1
-    }
-
     /** An exception the pairing predicate threw, and the pair it was evaluating. */
     class PredicateFailure<A, E>(val actual: A, val expected: E, val exception: Exception)
 
@@ -146,59 +134,6 @@ private class PairingResult<A, E>(
             )
         }
     }
-}
-
-/**
- * Renders this mismatch as lines of expected and actual elements, e.g.
- *
- * ```
- * expected User(id=4, name=Diana, age=50)
- *          User(id=4, name=Dee, age=51)
- * but was  User(id=4, name=Diana, age=52)
- * ```
- *
- * followed, for a clean pair, by [explainer]'s explanation, if any, e.g. `→ age is off by 2`.
- */
-private fun <A, E> PairingResult.Mismatch<A, E>.render(explainer: MismatchExplainer<A, E>?): String {
-    fun List<*>.renderUnder(label: String) =
-        joinToString("\n") { ValueStringifier.createFor(it).render() }.withHangingIndent(label)
-
-    val explanation = explainer?.takeUnless { isAmbiguous }?.invokeSafely(actual.single(), expected.single())
-    return listOfNotNull(
-        expected.renderUnder("expected "),
-        actual.renderUnder("but was  "),
-        explanation?.withHangingIndent("→ "),
-    ).joinToString("\n")
-}
-
-/**
- * Adds a Mismatch row for [mismatches], if there are any.
- *
- * If there are many mismatches, the results are cut short, ending with e.g. `… (19 more mismatches)`.
- */
-private fun <A, E> Details.addMismatchRow(
-    mismatches: List<PairingResult.Mismatch<A, E>>,
-    explainer: MismatchExplainer<A, E>?,
-) {
-    if (mismatches.isEmpty()) return
-    val maxShown = Truncators.forCollections.maxElements
-    val rendered = mismatches.take(maxShown).map { it.render(explainer) }.joinAsBlocks()
-    val hiddenCount = mismatches.size - maxShown
-    val row = buildString {
-        append(rendered)
-        if (hiddenCount > 0) {
-            append("\n… ($hiddenCount more ${if (hiddenCount == 1) "mismatch" else "mismatches"})")
-        }
-    }
-    add(DetailsFor.MISMATCH to AnyStringifier(row))
-}
-
-/**
- * Adds a Mismatch row for [pairs] of an actual value and the expected value it was meant to be, as
- * `actual to expected`, for checks that pair values themselves instead of going through [ContainmentAsserter].
- */
-internal fun <A, E> Details.addMismatchRow(pairs: List<Pair<A, E>>) {
-    addMismatchRow(pairs.map { (a, e) -> PairingResult.Mismatch(listOf(e), listOf(a)) }, explainer = null)
 }
 
 /**
@@ -485,7 +420,7 @@ internal class ContainmentAsserter<A, E>(
         if (pairingResult == null) return
         val explainer = pairer?.explainer
         val mismatches = pairingResult.mismatches
-        addMismatchRow(mismatches, explainer)
+        addMismatches(mismatches, explainer)
         pairingResult.predicateFailures.takeIf { it.isNotEmpty() }?.let { addNote(it.render()) }
         if (explainer != null && mismatches.any { it.isAmbiguous }) {
             addNote("some mismatches could pair with more than one element, so they weren't explained")
