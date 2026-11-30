@@ -11,17 +11,21 @@ import com.varabyte.truthish.failure.Reportable
  *
  * Failures are reported through the collection's subject, so any message, name and failure
  * strategy (e.g. inside `assertAll`) applied to the parent still apply here.
+ *
+ * @param pairing How mismatched elements are paired by default, if at all. See [ContainmentAsserter].
  */
-class CorrespondenceSubject<A, E> internal constructor(
+open class CorrespondenceSubject<A, E> internal constructor(
     parent: Reportable,
     actual: IterableSnapshot<A>,
     correspondence: Correspondence<A, E>,
+    pairing: ((actual: A, expected: E) -> Boolean)? = null,
 ) {
     internal val asserter = ContainmentAsserter(
         parent,
         actual,
         ElementComparison.Using(correspondence::compare),
         interceptDetails = { it.addTestingWhether(correspondence) },
+        pairer = pairing?.let { ContainmentAsserter.MismatchPairer(it) },
     )
 }
 

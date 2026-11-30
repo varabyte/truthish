@@ -367,8 +367,8 @@ class CorrespondenceAsserts {
                 "Expected exactly all elements from", "{ \"apple\" to 1.5, \"pear\" to 2.4 }",
                 DetailsFor.BUT_WAS, "{ \"apple\" to 1.5, \"pear\" to 2.5 }",
                 DetailsFor.TESTING_WHETHER, "actual value is within 0.1 of expected value",
-                DetailsFor.MISSING, "[ \"pear\" to 2.4 ]",
-                DetailsFor.EXTRANEOUS, "[ \"pear\" to 2.5 ]",
+                DetailsFor.MISMATCH, "expected \"pear\" to 2.4",
+                "but was  \"pear\" to 2.5",
             )
 
             // Keys are still compared with `==`, even if the values correspond
@@ -403,7 +403,23 @@ class CorrespondenceAsserts {
         }.assertSubstrings(
             Summaries.EXPECTED_COLLECTION_CONTAINS,
             DetailsFor.TESTING_WHETHER, "actual value has size expected value",
-            DetailsFor.MISSING, "[ 3 to 1 ]",
+            DetailsFor.MISMATCH, "expected 3 to 1",
+            "but was  3 to [ \"cat\", \"dog\" ]",
+        )
+    }
+
+    @Test
+    fun mapValueMismatchesCanBeExplained() {
+        val wordsByLength = mapOf(3 to listOf("cat", "dog"), 5 to listOf("horse"))
+        assertThrows<AssertionError> {
+            assertThat(wordsByLength)
+                .comparingValuesUsing("has size") { words, size: Int -> words.size == size }
+                .explainingMismatchesWith { words, size -> "size is ${words.size}, not $size" }
+                .containsExactly(mapOf(3 to 2, 5 to 2))
+        }.assertSubstrings(
+            DetailsFor.MISMATCH, "expected 5 to 2",
+            "but was  5 to [ \"horse\" ]",
+            "→ size is 1, not 2",
         )
     }
 
