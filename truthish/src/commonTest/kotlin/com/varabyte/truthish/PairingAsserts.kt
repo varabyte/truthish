@@ -104,6 +104,20 @@ class PairingAsserts {
     }
 
     @Test
+    fun longMismatchRowsAreCutShort() {
+        assertThrows<AssertionError> {
+            assertThat((1..13).map { User(it, "User$it", 20) })
+                .pairingMismatchesWhen { actual, expected -> actual.id == expected.id }
+                .containsExactly((1..13).map { User(it, "User$it", 21) })
+        }.assertSubstrings(
+            DetailsFor.MISMATCH, "• expected User(id=1, name=User1, age=21)",
+            "• expected User(id=11, name=User11, age=21)",
+            "  but was  User(id=11, name=User11, age=20)",
+            "… (2 more mismatches)",
+        )
+    }
+
+    @Test
     fun elementsLinkedToSeveralOthersAreShownTogether() {
         val actual = listOf(
             User(2, "Bob", 41), User(2, "Bob", 42),

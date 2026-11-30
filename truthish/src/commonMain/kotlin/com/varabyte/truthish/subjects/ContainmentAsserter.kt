@@ -8,6 +8,7 @@ import com.varabyte.truthish.failure.Report
 import com.varabyte.truthish.failure.Reportable
 import com.varabyte.truthish.failure.StringifierContext
 import com.varabyte.truthish.failure.Summaries
+import com.varabyte.truthish.failure.Truncators
 import com.varabyte.truthish.failure.ValueStringifier
 import com.varabyte.truthish.failure.findSimpleName
 import com.varabyte.truthish.failure.joinAsBlocks
@@ -168,6 +169,28 @@ private fun <A, E> PairingResult.Mismatch<A, E>.render(explainer: MismatchExplai
         actual.renderUnder("but was  "),
         explanation?.withHangingIndent("→ "),
     ).joinToString("\n")
+}
+
+/**
+ * Adds a Mismatch row for [mismatches], if there are any.
+ *
+ * If there are many mismatches, the results are cut short, ending with e.g. `… (19 more mismatches)`.
+ */
+private fun <A, E> Details.addMismatchRow(
+    mismatches: List<PairingResult.Mismatch<A, E>>,
+    explainer: MismatchExplainer<A, E>?,
+) {
+    if (mismatches.isEmpty()) return
+    val maxShown = Truncators.forCollections.maxElements
+    val rendered = mismatches.take(maxShown).map { it.render(explainer) }.joinAsBlocks()
+    val hiddenCount = mismatches.size - maxShown
+    val row = buildString {
+        append(rendered)
+        if (hiddenCount > 0) {
+            append("\n… ($hiddenCount more ${if (hiddenCount == 1) "mismatch" else "mismatches"})")
+        }
+    }
+    add(DetailsFor.MISMATCH to AnyStringifier(row))
 }
 
 /**
@@ -454,9 +477,7 @@ internal class ContainmentAsserter<A, E>(
         if (pairingResult == null) return
         val explainer = pairer?.explainer
         val mismatches = pairingResult.mismatches
-        if (mismatches.isNotEmpty()) {
-            add(DetailsFor.MISMATCH to AnyStringifier(mismatches.map { it.render(explainer) }.joinAsBlocks()))
-        }
+        addMismatchRow(mismatches, explainer)
         pairingResult.predicateFailures.takeIf { it.isNotEmpty() }?.let { addNote(it.render()) }
         if (explainer != null && mismatches.any { it.isAmbiguous }) {
             addNote("some mismatches could pair with more than one element, so they weren't explained")
