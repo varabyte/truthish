@@ -7,6 +7,14 @@ import com.varabyte.truthish.assertions.*
 import kotlin.test.Test
 
 class MapAsserts {
+    data class UsCurrency(val cents: Int) {
+        operator fun minus(other: UsCurrency) = UsCurrency(cents - other.cents)
+        override fun toString() = $$"$$${cents / 100}.$${(cents % 100).toString().padStart(2, '0')}"
+    }
+
+    private val Int.dollars get() = UsCurrency(this * 100)
+    private fun Int.dollars(cents: Int) = UsCurrency(this * 100 + cents)
+
     @Test
     fun mapChecks() {
         val asciiMap = ('a'..'z').associateWith { it.code }
@@ -170,6 +178,39 @@ class MapAsserts {
         }.assertSubstrings(
             DetailsFor.MISMATCH, "expected \"pear\" to 2",
             "but was  \"pear\" to 3",
+        )
+    }
+
+    @Test
+    fun mapMismatchesCanBeExplained() {
+        val e = assertThrows<AssertionError> {
+            assertThat(mapOf("apple" to 1.dollars, "pear" to 2.dollars(75), "kiwi" to 0.dollars(50)))
+                .explainingMismatchesWith { actual, expected -> "off by ${actual - expected}" }
+                .containsExactly(mapOf("apple" to 1.dollars, "pear" to 2.dollars(50), "plum" to 0.dollars(75)))
+        }
+        assertThat(e.message!!).isEqualTo(
+            $$"""
+            A collection did not contain exactly the expected element(s)
+
+            Expected exactly all elements from: { "apple" to $1.00, "pear" to $2.50, "plum" to $0.75 }
+            But was                           : { "apple" to $1.00, "pear" to $2.75, "kiwi" to $0.50 }
+            Missing                           : [ "plum" to $0.75 ]
+            Extraneous                        : [ "kiwi" to $0.50 ]
+            Mismatch                          : expected "pear" to $2.50
+                                                but was  "pear" to $2.75
+                                                → off by $0.25
+
+            """.trimIndent()
+        )
+
+        assertThrows<AssertionError> {
+            assertThat(mapOf("apple" to 1.dollars, "pear" to 2.dollars(75)))
+                .explainingMismatchesWith { actual, expected -> "off by ${actual - expected}" }
+                .containsAllIn(mapOf("pear" to 2.dollars(50)))
+        }.assertSubstrings(
+            DetailsFor.MISMATCH, $$"expected \"pear\" to $2.50",
+            $$"but was  \"pear\" to $2.75",
+            $$"→ off by $0.25",
         )
     }
 
