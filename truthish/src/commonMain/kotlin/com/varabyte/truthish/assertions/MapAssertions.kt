@@ -9,6 +9,7 @@ import com.varabyte.truthish.subjects.CorrespondenceSubject
 import com.varabyte.truthish.subjects.IterableSnapshot
 import com.varabyte.truthish.subjects.KeepStartContext
 import com.varabyte.truthish.subjects.MapSubject
+import com.varabyte.truthish.subjects.addMismatchRow
 import com.varabyte.truthish.subjects.toCenteredOnContext
 import com.varabyte.truthish.subjects.toIterable
 import com.varabyte.truthish.util.truncate.Anchor
@@ -23,6 +24,11 @@ fun <K, V> MapSubject<K, V>.isEqualTo(expected: Map<K, V>) {
         // Each side centers on its own first entry that the other side lacks
         val firstMissingIndex = missing.firstOrNull()?.let { expectedEntries.indexOf(it) }
         val firstExtraneousIndex = extraneous.firstOrNull()?.let { actualEntries.indexOf(it) }
+        // A key in both maps with different values is shown as a mismatch, not as extraneous or missing
+        val extraneousByKey = extraneous.toMap()
+        val mismatches = missing.filter { it.first in extraneousByKey }
+            .map { expected -> (expected.first to extraneousByKey.getValue(expected.first)) to expected }
+        val mismatchedKeys = mismatches.map { (_, expected) -> expected.first }.toSet()
         report(
             Report(
                 Summaries.EXPECTED_EQUAL,
@@ -32,12 +38,16 @@ fun <K, V> MapSubject<K, V>.isEqualTo(expected: Map<K, V>) {
                     expectedContext = firstMissingIndex.toCenteredOnContext(),
                     actualContext = firstExtraneousIndex.toCenteredOnContext(),
                 ).apply {
-                    // Truncation can still hide later differences, so list them all too. A key in both maps with
-                    // different values shows up in both rows.
-                    if (missing.isNotEmpty()) add(DetailsFor.MISSING to missing.toMap(), KeepStartContext)
+                    // Shadow missing / extraneous collections, after removing mismatches (which are shown separately)
+                    val missing = missing.filter { it.first !in mismatchedKeys }
+                    val extraneous = extraneous.filter { it.first !in mismatchedKeys }
+                    if (missing.isNotEmpty()) {
+                        add(DetailsFor.MISSING to missing.toMap(), KeepStartContext)
+                    }
                     if (extraneous.isNotEmpty()) {
                         add(DetailsFor.EXTRANEOUS to extraneous.toMap(), KeepStartContext)
                     }
+                    addMismatchRow(mismatches)
                 }
             )
         )

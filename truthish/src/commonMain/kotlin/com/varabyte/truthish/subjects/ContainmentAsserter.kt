@@ -194,6 +194,14 @@ private fun <A, E> Details.addMismatchRow(
 }
 
 /**
+ * Adds a Mismatch row for [pairs] of an actual value and the expected value it was meant to be, as
+ * `actual to expected`, for checks that pair values themselves instead of going through [ContainmentAsserter].
+ */
+internal fun <A, E> Details.addMismatchRow(pairs: List<Pair<A, E>>) {
+    addMismatchRow(pairs.map { (a, e) -> PairingResult.Mismatch(listOf(e), listOf(a)) }, explainer = null)
+}
+
+/**
  * Renders these failures, each with the pair it was evaluating, e.g.
  *
  * ```
