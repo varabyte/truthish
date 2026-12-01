@@ -7,6 +7,9 @@ import com.varabyte.truthish.Correspondence
  * their keys are still compared with direct equality).
  *
  * Like [KeyedSubject], mismatched entries are paired by key by default.
+ *
+ * @param C The type of the container the entries came from, so extensions can apply to one kind of container only,
+ *   e.g. `containsExactly(Map)` after comparing a map's values.
  */
 class KeyedCorrespondenceSubject<C, K, V, E> internal constructor(
     parent: KeyedSubject<C, K, V>,

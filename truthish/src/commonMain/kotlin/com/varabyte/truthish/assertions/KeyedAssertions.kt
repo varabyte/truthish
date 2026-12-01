@@ -36,7 +36,9 @@ private val <V> KeyedSubject<*, *, V>.values: List<V> get() = actualSnapshot.lis
  *           → off by $0.25
  * ```
  */
-fun <K, V> KeyedSubject<*, K, V>.explainingMismatchesWith(explainer: MismatchExplainer<V, V>) =
+fun <C, K, V> KeyedSubject<C, K, V>.explainingMismatchesWith(
+    explainer: MismatchExplainer<V, V>,
+): PairedSubject<C, Pair<K, V>, Pair<K, V>> =
     PairedSubject(asserter.withExplainer { actual, expected -> explainer(actual.second, expected.second) })
 
 /**
@@ -76,7 +78,9 @@ fun <C, K, V, E> KeyedSubject<C, K, V>.comparingValuesUsing(
  * Like [KeyedSubject.explainingMismatchesWith], for entries whose values are compared using a correspondence. So
  * [explainer] is called with the actual and expected values of the same key, which can have different types.
  */
-fun <K, V, E> KeyedCorrespondenceSubject<*, K, V, E>.explainingMismatchesWith(explainer: MismatchExplainer<V, E>) =
+fun <C, K, V, E> KeyedCorrespondenceSubject<C, K, V, E>.explainingMismatchesWith(
+    explainer: MismatchExplainer<V, E>,
+): PairedSubject<C, Pair<K, V>, Pair<K, E>> =
     PairedSubject(asserter.withExplainer { actual, expected -> explainer(actual.second, expected.second) })
 
 fun <K, V> KeyedSubject<*, K, V>.containsKey(key: K) {

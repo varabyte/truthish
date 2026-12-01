@@ -82,7 +82,7 @@ fun <T : Comparable<T>> ElementsSubject<*, T>.isInOrder(strict: Boolean = false)
  *     .containsExactly("unresolved", "cannot be reassigned")
  * ```
  */
-fun <T, E> ElementsSubject<*, T>.comparingElementsUsing(correspondence: Correspondence<T, E>) =
+fun <C, T, E> ElementsSubject<C, T>.comparingElementsUsing(correspondence: Correspondence<T, E>) =
     ElementsCorrespondenceSubject(this, correspondence)
 
 /**
@@ -97,7 +97,7 @@ fun <T, E> ElementsSubject<*, T>.comparingElementsUsing(correspondence: Correspo
  * @param description What an actual element does to the expected element it corresponds to, e.g. "has length".
  *   See [Correspondence] for how it's used.
  */
-fun <T, E> ElementsSubject<*, T>.comparingElementsUsing(
+fun <C, T, E> ElementsSubject<C, T>.comparingElementsUsing(
     description: String,
     predicate: (actual: T, expected: E) -> Boolean,
 ) = comparingElementsUsing(Correspondence(description, predicate))
@@ -127,8 +127,8 @@ fun <T, E> ElementsSubject<*, T>.comparingElementsUsing(
  * element that matched. Ideally, [predicate] links each element with exactly one other. If it links several, they're
  * all shown together.
  */
-fun <T> ElementsSubject<*, T>.pairingMismatchesWhen(predicate: (actual: T, expected: T) -> Boolean) =
-    PairedSubject(asserter.withPairing(predicate))
+fun <C, T> ElementsSubject<C, T>.pairingMismatchesWhen(predicate: (actual: T, expected: T) -> Boolean) =
+    PairedSubject<C, T, T>(asserter.withPairing(predicate))
 
 /**
  * A convenience method for [pairingMismatchesWhen], when [key] is the same for both expected and actual values.
@@ -145,7 +145,7 @@ fun <T> ElementsSubject<*, T>.pairingMismatchesWhen(predicate: (actual: T, expec
  *
  * Elements whose key is `null` are never paired.
  */
-fun <T> ElementsSubject<*, T>.pairingMismatchesBy(key: (T) -> Any?) =
+fun <C, T> ElementsSubject<C, T>.pairingMismatchesBy(key: (T) -> Any?) =
     pairingMismatchesWhen { actual, expected -> key(actual)?.let { it == key(expected) } ?: false }
 
 /**
@@ -162,6 +162,6 @@ fun <T> ElementsSubject<*, T>.pairingMismatchesBy(key: (T) -> Any?) =
  *     .containsExactly(expectedFragments)
  * ```
  */
-fun <A, E> ElementsCorrespondenceSubject<A, E>.pairingMismatchesWhen(
+fun <C, A, E> ElementsCorrespondenceSubject<C, A, E>.pairingMismatchesWhen(
     predicate: (actual: A, expected: E) -> Boolean,
-) = PairedSubject(asserter.withPairing(predicate))
+) = PairedSubject<C, A, E>(asserter.withPairing(predicate))

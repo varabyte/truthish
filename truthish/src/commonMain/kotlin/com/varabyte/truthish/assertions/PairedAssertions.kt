@@ -29,24 +29,24 @@ import kotlin.jvm.JvmName
  * Only unambiguous pairs, where one expected element matches with one actual element, are explained. If the pairing
  * links several, the report shows them together without an explanation and adds a note saying so.
  */
-fun <A, E> PairedSubject<A, E>.explainingMismatchesWith(explainer: MismatchExplainer<A, E>) =
-    PairedSubject(asserter.withExplainer(explainer))
+fun <C, A, E> PairedSubject<C, A, E>.explainingMismatchesWith(explainer: MismatchExplainer<A, E>) =
+    PairedSubject<C, A, E>(asserter.withExplainer(explainer))
 
-fun <A, E> PairedSubject<A, E>.contains(element: E) = asserter.contains(element)
+fun <A, E> PairedSubject<*, A, E>.contains(element: E) = asserter.contains(element)
 
-fun <A, E> PairedSubject<A, E>.containsAllIn(other: Iterable<E>): ConsecutiveOrderedAsserter =
+fun <A, E> PairedSubject<*, A, E>.containsAllIn(other: Iterable<E>): ConsecutiveOrderedAsserter =
     asserter.containsAllIn(other)
 
-fun <A, E> PairedSubject<A, E>.containsAllIn(vararg elements: E) = containsAllIn(elements.asIterable())
+fun <A, E> PairedSubject<*, A, E>.containsAllIn(vararg elements: E) = containsAllIn(elements.asIterable())
 
 // Avoids a clash on the JVM with the `vararg` overload, which also compiles to an array parameter
 @JvmName("containsAllInArray")
-fun <A, E> PairedSubject<A, E>.containsAllIn(other: Array<out E>) = containsAllIn(*other)
+fun <A, E> PairedSubject<*, A, E>.containsAllIn(other: Array<out E>) = containsAllIn(*other)
 
-fun <A, E> PairedSubject<A, E>.containsExactly(other: Iterable<E>): OrderedAsserter = asserter.containsExactly(other)
+fun <A, E> PairedSubject<*, A, E>.containsExactly(other: Iterable<E>): OrderedAsserter = asserter.containsExactly(other)
 
-fun <A, E> PairedSubject<A, E>.containsExactly(vararg elements: E) = containsExactly(elements.asIterable())
+fun <A, E> PairedSubject<*, A, E>.containsExactly(vararg elements: E) = containsExactly(elements.asIterable())
 
 // Avoids a clash on the JVM with the `vararg` overload, which also compiles to an array parameter
 @JvmName("containsExactlyArray")
-fun <A, E> PairedSubject<A, E>.containsExactly(other: Array<out E>) = containsExactly(*other)
+fun <A, E> PairedSubject<*, A, E>.containsExactly(other: Array<out E>) = containsExactly(*other)

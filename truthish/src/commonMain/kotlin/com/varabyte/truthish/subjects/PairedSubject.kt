@@ -6,5 +6,9 @@ package com.varabyte.truthish.subjects
  *
  * Failures are reported through the collection's subject, so any message, name and failure strategy (e.g. inside
  * `assertAll`) applied to the parent still apply here.
+ *
+ * @param C The type of the container the elements came from, so extensions can apply to one kind of container only,
+ *   e.g. `containsExactly(mapOf(...))` after pairing a map's entries.
  */
-class PairedSubject<A, E> internal constructor(internal val asserter: ContainmentAsserter<A, E>)
+@Suppress("unused") // `C` is only used by extensions, see the KDoc
+class PairedSubject<C, A, E> internal constructor(internal val asserter: ContainmentAsserter<A, E>)

@@ -69,7 +69,7 @@ fun <K, V, E> KeyedCorrespondenceSubject<Map<K, V>, K, V, E>.containsNoneIn(othe
 fun <K, V, E> KeyedCorrespondenceSubject<Map<K, V>, K, V, E>.containsExactly(other: Map<K, E>) =
     containsExactly(other.toKeyValuePairs())
 
-fun <K, V, E> PairedSubject<Pair<K, V>, Pair<K, E>>.containsAllIn(other: Map<K, E>) =
+fun <K, V, E> PairedSubject<Map<K, V>, Pair<K, V>, Pair<K, E>>.containsAllIn(other: Map<K, E>) =
     containsAllIn(other.toKeyValuePairs())
-fun <K, V, E> PairedSubject<Pair<K, V>, Pair<K, E>>.containsExactly(other: Map<K, E>) =
+fun <K, V, E> PairedSubject<Map<K, V>, Pair<K, V>, Pair<K, E>>.containsExactly(other: Map<K, E>) =
     containsExactly(other.toKeyValuePairs())
