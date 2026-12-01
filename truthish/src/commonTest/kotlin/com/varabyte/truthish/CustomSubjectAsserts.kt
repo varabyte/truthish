@@ -67,9 +67,29 @@ class CustomSubjectAsserts {
 
     @Test
     fun customKeyedSubject() {
+        // Test true statements
+
         val multimap = Multimap(mapOf("a" to listOf(1, 2), "b" to listOf(3)))
         assertThat(multimap).contains("a" to 2)
         assertThat(multimap).containsExactly("a" to 1, "a" to 2, "b" to 3)
+        assertThat(multimap).containsKey("a")
+        assertThat(multimap).doesNotContainKey("c")
+        assertThat(multimap).containsValue(2)
+        assertThat(multimap).doesNotContainValue(4)
+        assertThat(multimap).containsEntry("a", 2)
+        assertThat(multimap).doesNotContainEntry("a", 3)
+
+        // Test false statements
+
+        assertThrows<AssertionError> {
+            assertThat(multimap).doesNotContainKey("a")
+        }.assertSubstrings(Summaries.EXPECTED_COLLECTION_NOT_CONTAINS, "{ \"a\", \"b\" }")
+        assertThrows<AssertionError> {
+            assertThat(multimap).containsValue(4)
+        }.assertSubstrings(Summaries.EXPECTED_COLLECTION_CONTAINS, "[ 1, 2, 3 ]")
+        assertThrows<AssertionError> {
+            assertThat(multimap).containsEntry("a", 3)
+        }.assertSubstrings(Summaries.EXPECTED_COLLECTION_CONTAINS, "[ \"a\" to 1, \"a\" to 2, \"b\" to 3 ]")
 
         assertThrows<AssertionError> {
             assertThat(multimap).containsExactly("a" to 1, "a" to 2, "b" to 4)

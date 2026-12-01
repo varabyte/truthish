@@ -2,9 +2,19 @@ package com.varabyte.truthish.assertions
 
 import com.varabyte.truthish.Correspondence
 import com.varabyte.truthish.MismatchExplainer
+import com.varabyte.truthish.failure.DetailsFor
+import com.varabyte.truthish.failure.Report
+import com.varabyte.truthish.failure.StringifierContext
+import com.varabyte.truthish.failure.Summaries
 import com.varabyte.truthish.subjects.KeyedCorrespondenceSubject
 import com.varabyte.truthish.subjects.KeyedSubject
 import com.varabyte.truthish.subjects.PairedSubject
+import com.varabyte.truthish.subjects.toCenteredOnContext
+import com.varabyte.truthish.util.truncate.Anchor
+import com.varabyte.truthish.util.truncate.Truncation
+
+private val <K> KeyedSubject<*, K, *>.keys: Set<K> get() = actualSnapshot.list.map { it.first }.toSet()
+private val <V> KeyedSubject<*, *, V>.values: List<V> get() = actualSnapshot.list.map { it.second }
 
 /**
  * Like [PairedSubject.explainingMismatchesWith], but for a keyed container such as a map, where entries are already
@@ -68,3 +78,89 @@ fun <K, V, E> KeyedSubject<*, K, V>.comparingValuesUsing(
  */
 fun <K, V, E> KeyedCorrespondenceSubject<K, V, E>.explainingMismatchesWith(explainer: MismatchExplainer<V, E>) =
     PairedSubject(asserter.withExplainer { actual, expected -> explainer(actual.second, expected.second) })
+
+fun <K, V> KeyedSubject<*, K, V>.containsKey(key: K) {
+    if (key !in keys) {
+        report(
+            Report(
+                Summaries.EXPECTED_COLLECTION_CONTAINS,
+                DetailsFor.expectedActual("to contain key", key, keys)
+            )
+        )
+    }
+}
+
+fun <K, V> KeyedSubject<*, K, V>.containsValue(value: V) {
+    if (value !in values) {
+        report(
+            Report(
+                Summaries.EXPECTED_COLLECTION_CONTAINS,
+                DetailsFor.expectedActual(
+                    "to contain value",
+                    value,
+                    values,
+                )
+            )
+        )
+    }
+}
+
+fun <K, V> KeyedSubject<*, K, V>.doesNotContainKey(key: K) {
+    if (key in keys) {
+        val foundAtContext = StringifierContext(Truncation.Anchored(Anchor.CenteredOn(keys.indexOf(key))))
+        report(
+            Report(
+                Summaries.EXPECTED_COLLECTION_NOT_CONTAINS,
+                DetailsFor.expectedActual(
+                    "not to contain key",
+                    key,
+                    keys,
+                    actualContext = foundAtContext,
+                )
+            )
+        )
+    }
+}
+
+fun <K, V> KeyedSubject<*, K, V>.doesNotContainValue(value: V) {
+    if (value in values) {
+        val foundAtContext = StringifierContext(
+            Truncation.Anchored(Anchor.CenteredOn(values.indexOf(value)))
+        )
+        report(
+            Report(
+                Summaries.EXPECTED_COLLECTION_NOT_CONTAINS,
+                DetailsFor.expectedActual(
+                    "not to contain value",
+                    value,
+                    values,
+                    actualContext = foundAtContext,
+                )
+            )
+        )
+    }
+}
+
+/**
+ * Like `contains(key to value)`, except a report centers on [key] if it's present, so its actual value is shown.
+ *
+ * In other words, this method should be preferred over a raw `contains`.
+ */
+fun <K, V> KeyedSubject<*, K, V>.containsEntry(key: K, value: V) {
+    val entries = actualSnapshot.list
+    if ((key to value) in entries) return
+    val keyIndex = entries.indexOfFirst { it.first == key }.takeIf { it >= 0 }
+    report(
+        Report(
+            Summaries.EXPECTED_COLLECTION_CONTAINS,
+            DetailsFor.expectedActual(
+                "to contain",
+                key to value,
+                actualSnapshot.snapshot,
+                actualContext = keyIndex.toCenteredOnContext(),
+            )
+        )
+    )
+}
+
+fun <K, V> KeyedSubject<*, K, V>.doesNotContainEntry(key: K, value: V) = doesNotContain(key to value)
