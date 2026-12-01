@@ -77,6 +77,9 @@ class ArrayAsserts {
             assertThrows<AssertionError> {
                 assertThat(arrayOf("a", "b", "c")).isNotEqualTo(arrayOf("a", "b", "c"))
             }.assertSubstrings(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.VALUE, "[ \"a\", \"b\", \"c\" ]")
+            assertThrows<AssertionError> {
+                assertThat(arrayOf("a", "b", "c")).isSameAs(arrayOf("a", "b", "c"))
+            }.assertSubstrings(Summaries.EXPECTED_SAME, DetailsFor.BUT_WAS, "[ \"a\", \"b\", \"c\" ]")
 
 
             assertThrows<AssertionError> {
@@ -196,6 +199,9 @@ class ArrayAsserts {
             assertThrows<AssertionError> {
                 assertThat(booleanArrayOf(true, false, true)).isNotEqualTo(booleanArrayOf(true, false, true))
             }.assertSubstrings(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.VALUE, "[ true, false, true ]")
+            assertThrows<AssertionError> {
+                assertThat(booleanArrayOf(true, false, true)).isSameAs(booleanArrayOf(true, false, true))
+            }.assertSubstrings(Summaries.EXPECTED_SAME, DetailsFor.BUT_WAS, "[ true, false, true ]")
 
             assertThrows<AssertionError> {
                 assertThat(booleanArrayOf(true, false, true)).isEmpty()
@@ -288,6 +294,9 @@ class ArrayAsserts {
             assertThrows<AssertionError> {
                 assertThat(byteArrayOf(1, 2, 3)).isNotEqualTo(byteArrayOf(1, 2, 3))
             }.assertSubstrings(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.VALUE, "[ 1, 2, 3 ]")
+            assertThrows<AssertionError> {
+                assertThat(byteArrayOf(1, 2, 3)).isSameAs(byteArrayOf(1, 2, 3))
+            }.assertSubstrings(Summaries.EXPECTED_SAME, DetailsFor.BUT_WAS, "[ 1, 2, 3 ]")
 
 
             assertThrows<AssertionError> {
@@ -397,6 +406,9 @@ class ArrayAsserts {
             assertThrows<AssertionError> {
                 assertThat(charArrayOf('a', 'b', 'c')).isNotEqualTo(charArrayOf('a', 'b', 'c'))
             }.assertSubstrings(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.VALUE, "[ 'a', 'b', 'c' ]")
+            assertThrows<AssertionError> {
+                assertThat(charArrayOf('a', 'b', 'c')).isSameAs(charArrayOf('a', 'b', 'c'))
+            }.assertSubstrings(Summaries.EXPECTED_SAME, DetailsFor.BUT_WAS, "[ 'a', 'b', 'c' ]")
 
             assertThrows<AssertionError> {
                 assertThat(charArrayOf('a', 'b', 'c')).isEmpty()
@@ -505,6 +517,9 @@ class ArrayAsserts {
             assertThrows<AssertionError> {
                 assertThat(shortArrayOf(1, 2, 3)).isNotEqualTo(shortArrayOf(1, 2, 3))
             }.assertSubstrings(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.VALUE, "[ 1, 2, 3 ]")
+            assertThrows<AssertionError> {
+                assertThat(shortArrayOf(1, 2, 3)).isSameAs(shortArrayOf(1, 2, 3))
+            }.assertSubstrings(Summaries.EXPECTED_SAME, DetailsFor.BUT_WAS, "[ 1, 2, 3 ]")
 
             assertThrows<AssertionError> {
                 assertThat(shortArrayOf(1, 2, 3)).isEmpty()
@@ -613,6 +628,9 @@ class ArrayAsserts {
             assertThrows<AssertionError> {
                 assertThat(intArrayOf(1, 2, 3)).isNotEqualTo(intArrayOf(1, 2, 3))
             }.assertSubstrings(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.VALUE, "[ 1, 2, 3 ]")
+            assertThrows<AssertionError> {
+                assertThat(intArrayOf(1, 2, 3)).isSameAs(intArrayOf(1, 2, 3))
+            }.assertSubstrings(Summaries.EXPECTED_SAME, DetailsFor.BUT_WAS, "[ 1, 2, 3 ]")
 
             assertThrows<AssertionError> {
                 assertThat(intArrayOf(1, 2, 3)).isEmpty()
@@ -721,6 +739,9 @@ class ArrayAsserts {
             assertThrows<AssertionError> {
                 assertThat(longArrayOf(1, 2, 3)).isNotEqualTo(longArrayOf(1, 2, 3))
             }.assertSubstrings(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.VALUE, "[ 1, 2, 3 ]")
+            assertThrows<AssertionError> {
+                assertThat(longArrayOf(1, 2, 3)).isSameAs(longArrayOf(1, 2, 3))
+            }.assertSubstrings(Summaries.EXPECTED_SAME, DetailsFor.BUT_WAS, "[ 1, 2, 3 ]")
 
             assertThrows<AssertionError> {
                 assertThat(longArrayOf(1, 2, 3)).isEmpty()
@@ -829,6 +850,10 @@ class ArrayAsserts {
             assertThrows<AssertionError> {
                 assertThat(floatArrayOf(1f, 2f, 3f)).isNotEqualTo(floatArrayOf(1f, 2f, 3f))
             }.assertSubstrings(Summaries.EXPECTED_NOT_EQUAL)
+            assertThrows<AssertionError> {
+                // Whole numbers print differently across platforms (e.g. `1` in JS), but halves don't
+                assertThat(floatArrayOf(0.5f, 1.5f)).isSameAs(floatArrayOf(0.5f, 1.5f))
+            }.assertSubstrings(Summaries.EXPECTED_SAME, DetailsFor.BUT_WAS, "[ 0.5, 1.5 ]")
 
             assertThrows<AssertionError> {
                 assertThat(floatArrayOf(1f, 2f, 3f)).isEmpty()
@@ -937,6 +962,10 @@ class ArrayAsserts {
             assertThrows<AssertionError> {
                 assertThat(doubleArrayOf(1.0, 2.0, 3.0)).isNotEqualTo(doubleArrayOf(1.0, 2.0, 3.0))
             }.assertSubstrings(Summaries.EXPECTED_NOT_EQUAL)
+            assertThrows<AssertionError> {
+                // Whole numbers print differently across platforms (e.g. `1` in JS), but halves don't
+                assertThat(doubleArrayOf(0.5, 1.5)).isSameAs(doubleArrayOf(0.5, 1.5))
+            }.assertSubstrings(Summaries.EXPECTED_SAME, DetailsFor.BUT_WAS, "[ 0.5, 1.5 ]")
 
             assertThrows<AssertionError> {
                 assertThat(doubleArrayOf(1.0, 2.0, 3.0)).isEmpty()

@@ -38,6 +38,9 @@ class ReportTest {
                     "List" to listOf(1, 2),
                     "Set" to setOf(1, 2),
                     "Map" to mapOf("a" to 1),
+                    "Array" to arrayOf("a", "b"),
+                    "Int array" to intArrayOf(1, 2),
+                    "Char array" to charArrayOf('a', 'b'),
                     "Pair" to ('a' to 1),
                     "Nested pair" to ((1 to 2) to (3 to 4)),
                     "Triple" to Triple("a", 'b', 3),
@@ -57,6 +60,9 @@ class ReportTest {
             List       : [ 1, 2 ]
             Set        : { 1, 2 }
             Map        : { "a" to 1 }
+            Array      : [ "a", "b" ]
+            Int array  : [ 1, 2 ]
+            Char array : [ 'a', 'b' ]
             Pair       : 'a' to 1
             Nested pair: (1 to 2) to (3 to 4)
             Triple     : ("a", 'b', 3)

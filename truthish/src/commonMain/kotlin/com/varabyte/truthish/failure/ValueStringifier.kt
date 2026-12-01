@@ -77,6 +77,15 @@ sealed class ValueStringifier(private val value: Any?) {
                 is Triple<*, *, *> -> TripleStringifier(value, truncation)
                 is Set<*> -> SetStringifier(value, truncation)
                 is Iterable<*> -> IterableStringifier(value, truncation)
+                is Array<*> -> ArrayStringifier(value, truncation)
+                is BooleanArray -> ArrayStringifier(value.toTypedArray(), truncation)
+                is ByteArray -> ArrayStringifier(value.toTypedArray(), truncation)
+                is CharArray -> ArrayStringifier(value.toTypedArray(), truncation)
+                is ShortArray -> ArrayStringifier(value.toTypedArray(), truncation)
+                is IntArray -> ArrayStringifier(value.toTypedArray(), truncation)
+                is LongArray -> ArrayStringifier(value.toTypedArray(), truncation)
+                is FloatArray -> ArrayStringifier(value.toTypedArray(), truncation)
+                is DoubleArray -> ArrayStringifier(value.toTypedArray(), truncation)
                 is KClass<*> -> KClassStringifier(value)
                 else -> AnyStringifier(value)
             }
@@ -288,6 +297,11 @@ private class IterableStringifier(
     private val truncation: Truncation,
 ) : ValueStringifier(value) {
     override fun render() = value.joinValues("[", "]", truncation)
+}
+
+private class ArrayStringifier(private val value: Array<*>, private val truncation: Truncation) :
+    ValueStringifier(value) {
+    override fun render() = value.asList().joinValues("[", "]", truncation)
 }
 
 private class MapStringifier(private val value: Map<*, *>, private val truncation: Truncation) :
