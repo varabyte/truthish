@@ -8,8 +8,7 @@ import com.varabyte.truthish.failure.Reportable
  * Assertions are extension functions in the `com.varabyte.truthish.assertions` package, on a subject of the type they
  * apply to, e.g. `Subject<String>.startsWith`.
  *
- * Truthish subclasses a subject only when its assertions need state computed from the value, e.g. [IterableSubject],
- * which reads its iterable only once.
+ * Truthish subclasses a subject only when its assertions need state computed from the value, e.g. [IterableSubject].
  *
  * To add your own checks:
  * - A check built from existing assertions can be an extension on an existing subject:
