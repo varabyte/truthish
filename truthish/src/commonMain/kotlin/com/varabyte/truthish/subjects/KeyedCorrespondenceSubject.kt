@@ -8,8 +8,8 @@ import com.varabyte.truthish.Correspondence
  *
  * Like [KeyedSubject], mismatched entries are paired by key by default.
  */
-class KeyedCorrespondenceSubject<K, V, E> internal constructor(
-    parent: KeyedSubject<*, K, V>,
+class KeyedCorrespondenceSubject<C, K, V, E> internal constructor(
+    parent: KeyedSubject<C, K, V>,
     correspondence: Correspondence<V, E>,
 ) : CorrespondenceSubject<Pair<K, V>, Pair<K, E>>(
     parent,

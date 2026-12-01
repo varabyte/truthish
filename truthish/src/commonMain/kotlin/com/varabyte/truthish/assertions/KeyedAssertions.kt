@@ -52,7 +52,7 @@ fun <K, V> KeyedSubject<*, K, V>.explainingMismatchesWith(explainer: MismatchExp
  * ```
  * would allow the test to pass even if "patient1" mapped to `134.8` and "patient2" mapped to `85.0`.
  */
-fun <K, V, E> KeyedSubject<*, K, V>.comparingValuesUsing(correspondence: Correspondence<V, E>) =
+fun <C, K, V, E> KeyedSubject<C, K, V>.comparingValuesUsing(correspondence: Correspondence<V, E>) =
     KeyedCorrespondenceSubject(this, correspondence)
 
 /**
@@ -67,7 +67,7 @@ fun <K, V, E> KeyedSubject<*, K, V>.comparingValuesUsing(correspondence: Corresp
  * @param description What an actual value does to the expected value it corresponds to, e.g. "has size".
  *   See [Correspondence] for how it's used.
  */
-fun <K, V, E> KeyedSubject<*, K, V>.comparingValuesUsing(
+fun <C, K, V, E> KeyedSubject<C, K, V>.comparingValuesUsing(
     description: String,
     predicate: (actual: V, expected: E) -> Boolean,
 ) = comparingValuesUsing(Correspondence(description, predicate))
@@ -76,7 +76,7 @@ fun <K, V, E> KeyedSubject<*, K, V>.comparingValuesUsing(
  * Like [KeyedSubject.explainingMismatchesWith], for entries whose values are compared using a correspondence. So
  * [explainer] is called with the actual and expected values of the same key, which can have different types.
  */
-fun <K, V, E> KeyedCorrespondenceSubject<K, V, E>.explainingMismatchesWith(explainer: MismatchExplainer<V, E>) =
+fun <K, V, E> KeyedCorrespondenceSubject<*, K, V, E>.explainingMismatchesWith(explainer: MismatchExplainer<V, E>) =
     PairedSubject(asserter.withExplainer { actual, expected -> explainer(actual.second, expected.second) })
 
 fun <K, V> KeyedSubject<*, K, V>.containsKey(key: K) {
