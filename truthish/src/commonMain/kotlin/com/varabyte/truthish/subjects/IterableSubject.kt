@@ -18,17 +18,10 @@ internal val KeepStartContext = StringifierContext(Truncation.Anchored(Anchor.Ce
 open class IterableSubject<T> internal constructor(
     actual: Iterable<T>,
     pairing: ((actual: T, expected: T) -> Boolean)?,
-) : Subject<Iterable<T>>(actual) {
+) : ContainmentSubject<Iterable<T>, T>(actual, pairing) {
     constructor(actual: Iterable<T>) : this(actual, pairing = null)
 
-    internal val actualSnapshot = IterableSnapshot(actual)
-
-    internal val asserter = ContainmentAsserter<T, T>(
-        this,
-        actualSnapshot,
-        ElementComparison.Equality,
-        pairer = pairing?.let { ContainmentAsserter.MismatchPairer(it) },
-    )
+    override fun Iterable<T>.toIterable() = this
 }
 
 /**

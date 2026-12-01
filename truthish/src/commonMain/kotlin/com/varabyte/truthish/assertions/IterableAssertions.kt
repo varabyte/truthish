@@ -6,11 +6,9 @@ import com.varabyte.truthish.failure.DetailsFor
 import com.varabyte.truthish.failure.Report
 import com.varabyte.truthish.failure.StringifierContext
 import com.varabyte.truthish.failure.Summaries
-import com.varabyte.truthish.subjects.ConsecutiveOrderedAsserter
 import com.varabyte.truthish.subjects.CorrespondenceSubject
 import com.varabyte.truthish.subjects.IterableSubject
 import com.varabyte.truthish.subjects.KeepStartContext
-import com.varabyte.truthish.subjects.OrderedAsserter
 import com.varabyte.truthish.subjects.PairedSubject
 import com.varabyte.truthish.subjects.Subject
 import com.varabyte.truthish.subjects.expectedActualLists
@@ -18,10 +16,6 @@ import com.varabyte.truthish.subjects.expectedActualSets
 import com.varabyte.truthish.subjects.toCenteredOnContext
 import com.varabyte.truthish.util.truncate.Anchor
 import com.varabyte.truthish.util.truncate.Truncation
-import kotlin.jvm.JvmName
-
-// Each `@JvmName` on an `Array` overload avoids a clash on the JVM with the `vararg` overload, which also compiles
-// to an array parameter. This is required for technical reasons but Kotlin users won't otherwise be affected by it.
 
 /**
  * Like [Subject.isEqualTo], except two lists or two sets also list the elements each one lacks, and two long
@@ -38,34 +32,6 @@ fun <T> IterableSubject<T>.isEqualTo(expected: Iterable<T>?) {
     }
     report(Report(Summaries.EXPECTED_EQUAL, details))
 }
-
-fun <T> IterableSubject<T>.isEmpty() {
-    if (actualSnapshot.list.isNotEmpty()) {
-        report(Report(Summaries.EXPECTED_COLLECTION_EMPTY, DetailsFor.actual(actualSnapshot.snapshot)))
-    }
-}
-
-fun <T> IterableSubject<T>.isNotEmpty() {
-    if (actualSnapshot.list.isEmpty()) {
-        report(Report(Summaries.EXPECTED_COLLECTION_NOT_EMPTY))
-    }
-}
-
-fun <T> IterableSubject<T>.hasSize(size: Int) {
-    val actualSize = actualSnapshot.list.count()
-    if (actualSize != size) {
-        report(
-            Report(
-                Summaries.EXPECTED_COLLECTION_SIZE,
-                DetailsFor.expectedActual(size, actualSize).apply { add(DetailsFor.VALUE to actualSnapshot.snapshot) }
-            )
-        )
-    }
-}
-
-fun <T> IterableSubject<T>.contains(element: T) = asserter.contains(element)
-
-fun <T> IterableSubject<T>.doesNotContain(element: T) = asserter.doesNotContain(element)
 
 fun <T> IterableSubject<T>.hasNoDuplicates() {
     val duplicates = actualSnapshot.list.groupingBy { it }.eachCount().filter { it.value > 1 }
@@ -90,36 +56,6 @@ fun <T> IterableSubject<T>.hasNoDuplicates() {
         )
     }
 }
-
-fun <T> IterableSubject<T>.containsAnyIn(other: Iterable<T>) = asserter.containsAnyIn(other)
-
-fun <T> IterableSubject<T>.containsAnyIn(vararg elements: T) = containsAnyIn(elements.asIterable())
-
-@JvmName("containsAnyInArray")
-fun <T> IterableSubject<T>.containsAnyIn(other: Array<T>) = containsAnyIn(*other)
-
-fun <T> IterableSubject<T>.containsAllIn(other: Iterable<T>): ConsecutiveOrderedAsserter =
-    asserter.containsAllIn(other)
-
-fun <T> IterableSubject<T>.containsAllIn(vararg elements: T) = containsAllIn(elements.asIterable())
-
-@JvmName("containsAllInArray")
-fun <T> IterableSubject<T>.containsAllIn(other: Array<T>) = containsAllIn(*other)
-
-fun <T> IterableSubject<T>.containsNoneIn(other: Iterable<T>) = asserter.containsNoneIn(other)
-
-fun <T> IterableSubject<T>.containsNoneIn(vararg elements: T) = containsNoneIn(elements.asIterable())
-
-@JvmName("containsNoneInArray")
-fun <T> IterableSubject<T>.containsNoneIn(other: Array<T>) = containsNoneIn(*other)
-
-fun <T> IterableSubject<T>.containsExactly(other: Iterable<T>): OrderedAsserter =
-    asserter.containsExactly(other)
-
-fun <T> IterableSubject<T>.containsExactly(vararg elements: T) = containsExactly(elements.asIterable())
-
-@JvmName("containsExactlyArray")
-fun <T> IterableSubject<T>.containsExactly(other: Array<T>) = containsExactly(*other)
 
 /**
  * Checks that each element is less than or equal to the next one, according to [comparator].
