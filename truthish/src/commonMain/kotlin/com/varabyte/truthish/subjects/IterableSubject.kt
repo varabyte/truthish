@@ -43,13 +43,6 @@ internal fun DetailsFor.expectedActualSets(expected: Set<*>, actual: Set<*>): De
  * The copy also guards against the original changing before a deferred report renders it.
  */
 internal class IterableSnapshot<T>(iterable: Iterable<T>) {
-    /**
-     * The original iterable itself, kept around for equality checks.
-     *
-     * For example, a range equals another range with the same bounds, but not a list with the same elements.
-     */
-    val original = iterable
-
     /** The copy to show in reports. A set stays a set, so it renders as `{ … }`. */
     val snapshot: Iterable<T>
 
