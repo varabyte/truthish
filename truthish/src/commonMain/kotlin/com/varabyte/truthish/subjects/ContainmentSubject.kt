@@ -5,26 +5,30 @@ package com.varabyte.truthish.subjects
  *
  * This class is extended with assertions about which elements it holds, e.g. `contains` or `containsExactly`.
  *
- * @param pairing How mismatched elements are paired by default, if at all. See [ContainmentAsserter].
+ * @param pairing Optional predicate for whether an actual element is probably the one a missing element was meant to
+ *   be, e.g. map entries with the same key, so failure reports show the two together.
  */
-abstract class ContainmentSubject<C, T> internal constructor(
+abstract class ContainmentSubject<C, T> protected constructor(
     actual: C,
-    pairing: ((actual: T, expected: T) -> Boolean)?,
+    pairing: ((actual: T, expected: T) -> Boolean)? = null,
 ) : Subject<C>(actual) {
     /**
-     * The elements of this container, as the checks see them.
+     * Returns this container's elements as an iterable, the one form that every containment check works with.
      *
-     * IMPORTANT: This method is called while this base class is being constructed, before any subclass state is
-     * initialized, so it should only use its receiver.
+     * Subclasses should pick an element type that's easy to write expected values for, e.g. a map should convert into
+     * an iterable of `key to value` pairs, so that a test can say `assertThat(map).contains('a' to 97)`.
      */
     protected abstract fun C.toIterable(): Iterable<T>
 
-    internal val actualSnapshot = IterableSnapshot(actual.toIterable())
+    // Lazy, so that `toIterable` only runs after subclasses finish initializing
+    internal val actualSnapshot by lazy { IterableSnapshot(actual.toIterable()) }
 
-    internal val asserter = ContainmentAsserter<T, T>(
-        this,
-        actualSnapshot,
-        ElementComparison.Equality,
-        pairer = pairing?.let { ContainmentAsserter.MismatchPairer(it) },
-    )
+    internal val asserter by lazy {
+        ContainmentAsserter<T, T>(
+            this,
+            actualSnapshot,
+            ElementComparison.Equality,
+            pairer = pairing?.let { ContainmentAsserter.MismatchPairer(it) },
+        )
+    }
 }

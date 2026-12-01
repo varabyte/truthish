@@ -14,7 +14,7 @@ internal val KeepStartContext = StringifierContext(Truncation.Anchored(Anchor.Ce
  * A subject for an iterable.
  */
 open class IterableSubject<T>(actual: Iterable<T>) : ElementsSubject<Iterable<T>, T>(actual) {
-    override fun Iterable<T>.toIterable() = this
+    final override fun Iterable<T>.toIterable() = this
 }
 
 /**

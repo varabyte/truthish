@@ -7,10 +7,14 @@ import com.varabyte.truthish.failure.assertSubstrings
 import com.varabyte.truthish.failure.derivedFrom
 import com.varabyte.truthish.failure.valueOf
 import com.varabyte.truthish.assertions.*
+import com.varabyte.truthish.subjects.ContainmentSubject
+import com.varabyte.truthish.subjects.ElementsSubject
 import com.varabyte.truthish.subjects.Subject
 import kotlin.test.Test
 
 class CustomSubjectAsserts {
+    // region PersonSubject
+
     class Person(val name: String)
 
     class PersonSubject(private val person: Person) : Subject<Person>(person) {
@@ -23,6 +27,38 @@ class CustomSubjectAsserts {
     private val alice = Person("Alice")
     private val bob = Person("Bob")
 
+    // endregion
+
+    // region MultimapSubject
+
+    class Multimap<K, V>(val valuesByKey: Map<K, List<V>>)
+
+    class MultimapSubject<K, V>(actual: Multimap<K, V>) : ContainmentSubject<Multimap<K, V>, Pair<K, V>>(
+        actual,
+        pairing = { actual, expected -> actual.first == expected.first },
+    ) {
+        override fun Multimap<K, V>.toIterable() = valuesByKey.flatMap { (key, values) -> values.map { key to it } }
+    }
+
+    private fun <K, V> AssertionEntryPoint.that(multimap: Multimap<K, V>) = prepare(MultimapSubject(multimap))
+    private fun <K, V> assertThat(multimap: Multimap<K, V>) = AssertionEntryPoint.that(multimap)
+
+    // endregion
+
+    // region LinesSubject
+
+    class LinesSubject(text: String, private val skipBlankLines: Boolean) : ElementsSubject<String, String>(text) {
+        // `toIterable` once ran during base class construction, before subclass fields were set. Reading a field here
+        // makes sure we don't accidentally regress.
+        override fun String.toIterable() = lines().filter { !skipBlankLines || it.isNotBlank() }
+    }
+
+    @Suppress("SameParameterValue")
+    private fun assertThatLines(text: String, skipBlankLines: Boolean) =
+        AssertionEntryPoint.prepare(LinesSubject(text, skipBlankLines))
+
+    // endregion
+
     @Test
     fun customSubjectInAssertThat() {
         assertThat(alice).hasName("Alice")
@@ -30,6 +66,27 @@ class CustomSubjectAsserts {
         assertThrows<AssertionError> {
             assertThat(alice).hasName("Bob")
         }.assertSubstrings(Summaries.EXPECTED_EQUAL, DetailsFor.VALUE_OF, "Person.name")
+    }
+
+    @Test
+    fun customContainmentSubject() {
+        val multimap = Multimap(mapOf("a" to listOf(1, 2), "b" to listOf(3)))
+        assertThat(multimap).contains("a" to 2)
+        assertThat(multimap).containsExactly("a" to 1, "a" to 2, "b" to 3)
+
+        assertThrows<AssertionError> {
+            assertThat(multimap).containsExactly("a" to 1, "a" to 2, "b" to 4)
+        }.assertSubstrings(
+            Summaries.EXPECTED_COLLECTION_CONTAINS_EXACTLY,
+            // Paired by key, like a map's entries
+            DetailsFor.MISMATCH, "expected \"b\" to 4", "but was  \"b\" to 3",
+        )
+    }
+
+    @Test
+    fun customElementsSubjectCanUseItsOwnState() {
+        assertThatLines("b\n\na", skipBlankLines = false).containsExactly("b", "", "a").inOrder()
+        assertThatLines("b\n\na", skipBlankLines = true).containsExactly("b", "a").inOrder()
     }
 
     @Test
