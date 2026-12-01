@@ -1,4 +1,4 @@
-## Truthish
+# Truthish
 
 ![version](https://img.shields.io/badge/version-2.0.0-blue.svg)
 ![truthish tests](https://github.com/varabyte/truthish/actions/workflows/gradle-test-all.yml/badge.svg)
@@ -13,7 +13,11 @@
 </a>
 [![Bluesky](https://img.shields.io/badge/Bluesky-0285FF?logo=bluesky&logoColor=fff)](https://bsky.app/profile/bitspittle.bsky.social)
 
-A testing API inspired by [Google Truth](https://github.com/google/truth) but
+## Using Truthish in Your Tests
+
+### Basics
+
+Truthish is a testing API inspired by [Google Truth](https://github.com/google/truth) but
 rewritten in Kotlin from the ground up, so it can be used in Kotlin
 multiplatform projects.
 
@@ -80,26 +84,6 @@ assertAll {
 // The above will assert once, reporting both equality check failures
 ```
 
-If you need to compare the elements of a collection more loosely than strict equality, you can use a `Correspondence`.
-For example, to check a list of error messages without spelling each one out in full:
-
-```kotlin
-assertThat(errors)
-    .comparingElementsUsing(Correspondence.contains)
-    .containsExactly("unresolved", "cannot be reassigned")
-```
-
-You can also write your own, and the actual and expected types can differ. For example, to check strings against the
-numbers they should parse to:
-
-```kotlin
-val parsesTo = Correspondence<String, Int>("parses to") { actual, expected -> actual.toIntOrNull() == expected }
-
-assertThat(listOf("1", "2", "3"))
-    .comparingElementsUsing(parsesTo)
-    .containsExactly(1, 2, 3)
-```
-
 You can read the [Google Truth documentation](https://truth.dev/) for why they
 believe their fluent approach to assertions is both more readable and produces
 cleaner error messages, but let's break one of the tests above to see a
@@ -125,9 +109,77 @@ Missing                           : [ 15, 26 ]
 Extraneous                        : [ 16, 25 ]
 ```
 
-# Using Truthish in Your Project
+### Advanced
 
-## Multiplatform
+#### Correspondence
+
+If you need to compare the elements of a collection more loosely than strict equality, you can use a `Correspondence`.
+For example, to check a list of error messages without spelling each one out in full:
+
+```kotlin
+assertThat(errors)
+    .comparingElementsUsing(Correspondence.contains)
+    .containsExactly("unresolved", "cannot be reassigned")
+```
+
+You can also write your own, and the actual and expected types can differ. For example, to check strings against the
+numbers they should parse to:
+
+```kotlin
+val parsesTo = Correspondence<String, Int>("parses to") { actual, expected -> actual.toIntOrNull() == expected }
+
+assertThat(listOf("1", "2", "3"))
+    .comparingElementsUsing(parsesTo)
+    .containsExactly(1, 2, 3)
+```
+
+#### Mismatches
+
+When two collections differ, Truthish reports the missing and extraneous elements. If collections are large and/or the
+elements have a long toString representation, it can be hard to tell which missing element was meant to be which
+extraneous one.
+
+To help with this, Truthish lets you tell it how to pair two related values. If a missing value and an extraneous
+value can be paired, they will be converted into a mismatch instead.
+
+For example, imagine you had a class representing users:
+
+```kotlin
+data class User(val id: Int, val name: String, val age: Int)
+```
+
+In your test, you can indicate how elements can be paired using the `pairingMismatchesBy` method:
+
+```kotlin
+val users: List<User> = ...
+assertThat(users)
+    .pairingMismatchesBy { it.id }
+    .containsExactly(expectedUsers)
+```
+
+Output:
+
+```text
+A collection did not contain exactly the expected element(s)
+
+Expected exactly all elements from: [ User(id=1, name=Ann, age=30), User(id=2, name=Bob, age=40), User(id=3, name=Chuck, age=26), User(id=4, name=Diana, age=50) ]
+But was                           : [ User(id=1, name=Ann, age=30), User(id=2, name=Bob, age=41), User(id=3, name=Chuck, age=27) ]
+Missing                           : [ User(id=4, name=Diana, age=50) ]
+Mismatch                          : • expected User(id=2, name=Bob, age=40)
+                                      but was  User(id=2, name=Bob, age=41)
+                                    • expected User(id=3, name=Chuck, age=26)
+                                      but was  User(id=3, name=Chuck, age=27)
+```
+
+Thanks to mismatches, it's now easy to see at a glance that only Diana was truly missing. Bob and Chuck were in both
+lists, just with different values. Without mismatches, you would get "Missing: Bob(40), Chuck(26), Diana(50)" and
+"Extraneous: Bob(41), Chuck(27)", which is visually harder to parse.
+
+Maps support mismatches automatically, pairing their entries by key.
+
+## Using Truthish in Your Project
+
+### Multiplatform
 
 To use *Truthish* in your multiplatform application, declare any of the following dependencies relevant to your project:
 
@@ -169,11 +221,11 @@ kotlin {
 }
 ```
 
-## Single platform
+### Single platform
 
 You can also use *Truthish* in non-multiplatform projects as well:
 
-### JVM
+#### JVM
 
 ```kotlin
 // build.gradle.kts
@@ -190,7 +242,7 @@ dependencies {
 }
 ```
 
-### Android
+#### Android
 
 ```kotlin
 // build.gradle.kts
