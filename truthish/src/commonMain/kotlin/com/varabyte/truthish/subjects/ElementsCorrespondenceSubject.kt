@@ -4,9 +4,9 @@ import com.varabyte.truthish.Correspondence
 import com.varabyte.truthish.failure.Reportable
 
 /**
- * Assertions about an iterable whose elements are compared using a [Correspondence].
+ * Assertions about an [ElementsSubject]'s elements, e.g. an iterable's, compared using a [Correspondence].
  */
-class IterableCorrespondenceSubject<A, E> internal constructor(
+class ElementsCorrespondenceSubject<A, E> internal constructor(
     parent: Reportable,
     actual: IterableSnapshot<A>,
     correspondence: Correspondence<A, E>,

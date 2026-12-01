@@ -3,7 +3,7 @@ package com.varabyte.truthish
 import com.varabyte.truthish.assertions.comparingElementsUsing
 import com.varabyte.truthish.assertions.comparingValuesUsing
 import com.varabyte.truthish.assertions.isWithin
-import com.varabyte.truthish.subjects.IterableSubject
+import com.varabyte.truthish.subjects.ElementsSubject
 import com.varabyte.truthish.subjects.MapSubject
 import kotlin.math.absoluteValue
 
@@ -34,7 +34,7 @@ import kotlin.math.absoluteValue
  *   "parses to". Reports show it as "actual value contains expected value", so it should read as a verb phrase.
  * @param predicate Whether [compare]'s `actual` element corresponds to its `expected` one.
  *
- * @see IterableSubject.comparingElementsUsing
+ * @see ElementsSubject.comparingElementsUsing
  * @see MapSubject.comparingValuesUsing
  */
 class Correspondence<in A, in E>(

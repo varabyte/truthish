@@ -13,7 +13,7 @@ internal val KeepStartContext = StringifierContext(Truncation.Anchored(Anchor.Ce
 /**
  * A subject for an iterable, which it reads only once, since some can't be read twice (e.g. a sequence).
  */
-open class IterableSubject<T>(actual: Iterable<T>) : ContainmentSubject<Iterable<T>, T>(actual, pairing = null) {
+open class IterableSubject<T>(actual: Iterable<T>) : ElementsSubject<Iterable<T>, T>(actual) {
     override fun Iterable<T>.toIterable() = this
 }
 
