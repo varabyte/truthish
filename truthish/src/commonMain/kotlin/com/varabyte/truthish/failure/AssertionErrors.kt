@@ -12,7 +12,12 @@ internal class ReportError(val report: Report) : AssertionError(report.toString(
  */
 internal expect fun Report.createAssertionError(comparison: ComparedValues?): AssertionError
 
-internal class MultipleReportsError(val reports: List<Report>, val summary: String? = null) : AssertionError(reports.buildErrorMessage(summary)) {
+/**
+ * The error thrown when grouped assertions, e.g. inside `assertAll`, had one or more failures, holding each failure's
+ * report.
+ */
+internal class MultipleReportsError(val reports: List<Report>, val summary: String? = null) :
+    AssertionError(reports.buildErrorMessage(summary)) {
     companion object {
         private fun List<Report>.buildErrorMessage(summary: String?): String {
             val self = this
