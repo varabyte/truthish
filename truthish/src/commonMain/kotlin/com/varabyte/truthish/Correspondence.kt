@@ -4,7 +4,7 @@ import com.varabyte.truthish.assertions.comparingElementsUsing
 import com.varabyte.truthish.assertions.comparingValuesUsing
 import com.varabyte.truthish.assertions.isWithin
 import com.varabyte.truthish.subjects.ElementsSubject
-import com.varabyte.truthish.subjects.MapSubject
+import com.varabyte.truthish.subjects.KeyedSubject
 import kotlin.math.absoluteValue
 
 /**
@@ -35,7 +35,7 @@ import kotlin.math.absoluteValue
  * @param predicate Whether [compare]'s `actual` element corresponds to its `expected` one.
  *
  * @see ElementsSubject.comparingElementsUsing
- * @see MapSubject.comparingValuesUsing
+ * @see KeyedSubject.comparingValuesUsing
  */
 class Correspondence<in A, in E>(
     val description: String,

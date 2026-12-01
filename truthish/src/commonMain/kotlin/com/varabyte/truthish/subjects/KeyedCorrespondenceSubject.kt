@@ -3,13 +3,13 @@ package com.varabyte.truthish.subjects
 import com.varabyte.truthish.Correspondence
 
 /**
- * Assertions about a map whose values are compared using a [Correspondence] (while its keys are still compared with
- * direct equality).
+ * Assertions about a [KeyedSubject]'s entries, e.g. a map's, whose values are compared using a [Correspondence] (while
+ * their keys are still compared with direct equality).
  *
- * Like [MapSubject], mismatched entries are paired by key by default.
+ * Like [KeyedSubject], mismatched entries are paired by key by default.
  */
-class MapCorrespondenceSubject<K, V, E> internal constructor(
-    parent: MapSubject<K, V>,
+class KeyedCorrespondenceSubject<K, V, E> internal constructor(
+    parent: KeyedSubject<*, K, V>,
     correspondence: Correspondence<V, E>,
 ) : CorrespondenceSubject<Pair<K, V>, Pair<K, E>>(
     parent,

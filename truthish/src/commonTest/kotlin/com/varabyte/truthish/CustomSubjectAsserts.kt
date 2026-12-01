@@ -7,9 +7,8 @@ import com.varabyte.truthish.failure.assertSubstrings
 import com.varabyte.truthish.failure.derivedFrom
 import com.varabyte.truthish.failure.valueOf
 import com.varabyte.truthish.assertions.*
-import com.varabyte.truthish.subjects.ContainmentSubject
-import com.varabyte.truthish.subjects.CorrespondenceSubject
 import com.varabyte.truthish.subjects.ElementsSubject
+import com.varabyte.truthish.subjects.KeyedSubject
 import com.varabyte.truthish.subjects.Subject
 import kotlin.test.Test
 
@@ -34,26 +33,9 @@ class CustomSubjectAsserts {
 
     class Multimap<K, V>(val valuesByKey: Map<K, List<V>>)
 
-    class MultimapSubject<K, V>(actual: Multimap<K, V>) : ContainmentSubject<Multimap<K, V>, Pair<K, V>>(
-        actual,
-        pairing = { actual, expected -> actual.first == expected.first },
-    ) {
+    class MultimapSubject<K, V>(actual: Multimap<K, V>) : KeyedSubject<Multimap<K, V>, K, V>(actual) {
         override fun Multimap<K, V>.toIterable() = valuesByKey.flatMap { (key, values) -> values.map { key to it } }
-
-        fun <E> comparingValuesUsing(correspondence: Correspondence<V, E>) =
-            MultimapCorrespondenceSubject(this, correspondence)
     }
-
-    class MultimapCorrespondenceSubject<K, V, E>(
-        parent: MultimapSubject<K, V>,
-        correspondence: Correspondence<V, E>,
-    ) : CorrespondenceSubject<Pair<K, V>, Pair<K, E>>(
-        parent,
-        Correspondence(correspondence.description) { actual, expected ->
-            actual.first == expected.first && correspondence.compare(actual.second, expected.second)
-        },
-        pairing = { actual, expected -> actual.first == expected.first },
-    )
 
     private fun <K, V> AssertionEntryPoint.that(multimap: Multimap<K, V>) = prepare(MultimapSubject(multimap))
     private fun <K, V> assertThat(multimap: Multimap<K, V>) = AssertionEntryPoint.that(multimap)
@@ -84,7 +66,7 @@ class CustomSubjectAsserts {
     }
 
     @Test
-    fun customContainmentSubject() {
+    fun customKeyedSubject() {
         val multimap = Multimap(mapOf("a" to listOf(1, 2), "b" to listOf(3)))
         assertThat(multimap).contains("a" to 2)
         assertThat(multimap).containsExactly("a" to 1, "a" to 2, "b" to 3)
@@ -99,7 +81,21 @@ class CustomSubjectAsserts {
     }
 
     @Test
-    fun customCorrespondenceSubject() {
+    fun customKeyedSubjectExplainingMismatches() {
+        val multimap = Multimap(mapOf("a" to listOf(1, 2), "b" to listOf(3)))
+
+        assertThrows<AssertionError> {
+            assertThat(multimap)
+                .explainingMismatchesWith { actual, expected -> "off by ${actual - expected}" }
+                .containsExactly(listOf("a" to 1, "a" to 2, "b" to 5))
+        }.assertSubstrings(
+            Summaries.EXPECTED_COLLECTION_CONTAINS_EXACTLY,
+            DetailsFor.MISMATCH, "expected \"b\" to 5", "but was  \"b\" to 3", "→ off by -2",
+        )
+    }
+
+    @Test
+    fun customKeyedSubjectComparingValues() {
         val multimap = Multimap(mapOf("a" to listOf("apple", "avocado"), "b" to listOf("banana")))
         val hasLength = Correspondence("has length") { word: String, length: Int -> word.length == length }
         assertThat(multimap).comparingValuesUsing(hasLength).containsExactly("a" to 5, "a" to 7, "b" to 6)
