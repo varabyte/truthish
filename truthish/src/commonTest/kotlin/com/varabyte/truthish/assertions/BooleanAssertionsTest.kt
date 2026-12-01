@@ -1,11 +1,11 @@
-package com.varabyte.truthish
+package com.varabyte.truthish.assertions
 
 import com.varabyte.truthish.failure.Summaries
 import com.varabyte.truthish.failure.assertSubstrings
-import com.varabyte.truthish.assertions.*
+import com.varabyte.truthish.*
 import kotlin.test.Test
 
-class BooleanAsserts {
+class BooleanAssertionsTest {
     @Test
     fun boolChecks() {
         run {

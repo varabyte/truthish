@@ -1,12 +1,12 @@
-package com.varabyte.truthish
+package com.varabyte.truthish.assertions
 
 import com.varabyte.truthish.failure.DetailsFor
 import com.varabyte.truthish.failure.Summaries
 import com.varabyte.truthish.failure.assertSubstrings
-import com.varabyte.truthish.assertions.*
+import com.varabyte.truthish.*
 import kotlin.test.Test
 
-class NumberAssets {
+class ComparableAssertionsTest {
     @Test
     fun intChecks() {
         run {

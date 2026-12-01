@@ -1,12 +1,12 @@
-package com.varabyte.truthish
+package com.varabyte.truthish.assertions
 
 import com.varabyte.truthish.failure.DetailsFor
 import com.varabyte.truthish.failure.Summaries
 import com.varabyte.truthish.failure.assertSubstrings
-import com.varabyte.truthish.assertions.*
+import com.varabyte.truthish.*
 import kotlin.test.Test
 
-class MapAsserts {
+class MapAssertionsTest {
     data class UsCurrency(val cents: Int) {
         operator fun minus(other: UsCurrency) = UsCurrency(cents - other.cents)
         override fun toString() = $$"$$${cents / 100}.$${(cents % 100).toString().padStart(2, '0')}"

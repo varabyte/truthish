@@ -6,7 +6,7 @@ import com.varabyte.truthish.failure.assertSubstrings
 import com.varabyte.truthish.assertions.*
 import kotlin.test.Test
 
-class ClassNameAsserts {
+class PlatformClassNameTest {
     object SameHolderA { class Same }
     object SameHolderB { class Same }
 
@@ -26,9 +26,9 @@ class ClassNameAsserts {
         }.assertSubstrings(
             Summaries.EXPECTED_INSTANCE,
             DetailsFor.EXPECTED,
-            "<anonymous> (class com.varabyte.truthish.ClassNameAsserts\$anonymousClassesShowQualifiedNames\$second\$1)",
+            "<anonymous> (class com.varabyte.truthish.PlatformClassNameTest\$anonymousClassesShowQualifiedNames\$second\$1)",
             DetailsFor.BUT_WAS,
-            "<anonymous> (class com.varabyte.truthish.ClassNameAsserts\$anonymousClassesShowQualifiedNames\$first\$1)",
+            "<anonymous> (class com.varabyte.truthish.PlatformClassNameTest\$anonymousClassesShowQualifiedNames\$first\$1)",
         )
     }
 }

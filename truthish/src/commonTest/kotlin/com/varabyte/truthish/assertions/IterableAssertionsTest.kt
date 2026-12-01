@@ -1,12 +1,12 @@
-package com.varabyte.truthish
+package com.varabyte.truthish.assertions
 
 import com.varabyte.truthish.failure.DetailsFor
 import com.varabyte.truthish.failure.Summaries
 import com.varabyte.truthish.failure.assertSubstrings
-import com.varabyte.truthish.assertions.*
+import com.varabyte.truthish.*
 import kotlin.test.Test
 
-class IterableAsserts {
+class IterableAssertionsTest {
     private val emptyInts
         get() = listOf<Int>()
     private val emptyStrs

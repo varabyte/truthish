@@ -1,14 +1,14 @@
-package com.varabyte.truthish
+package com.varabyte.truthish.assertions
 
 import com.varabyte.truthish.failure.DetailsFor
 import com.varabyte.truthish.failure.MultipleReportsError
 import com.varabyte.truthish.failure.Summaries
 import com.varabyte.truthish.failure.assertSubstrings
 import com.varabyte.truthish.failure.named
-import com.varabyte.truthish.assertions.*
+import com.varabyte.truthish.*
 import kotlin.test.Test
 
-class ThrowableAsserts {
+class ThrowableAssertionsTest {
     class ParseException(message: String, cause: Throwable) : Exception(message, cause)
     class DiskException(message: String) : Exception(message)
     class NoMessageException : Exception()

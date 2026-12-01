@@ -8,7 +8,7 @@ import kotlin.test.Test
 
 const val TEST_MESSAGE = "Your message here"
 
-class MessageAsserts {
+class MessageEntryPointTest {
     class Stub
 
     class IntValue(val value: Int) : Comparable<IntValue> {

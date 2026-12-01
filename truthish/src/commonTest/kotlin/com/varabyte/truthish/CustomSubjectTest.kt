@@ -12,7 +12,7 @@ import com.varabyte.truthish.subjects.KeyedSubject
 import com.varabyte.truthish.subjects.Subject
 import kotlin.test.Test
 
-class CustomSubjectAsserts {
+class CustomSubjectTest {
     // region PersonSubject
 
     class Person(val name: String)

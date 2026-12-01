@@ -1,13 +1,13 @@
-package com.varabyte.truthish
+package com.varabyte.truthish.assertions
 
-import com.varabyte.truthish.assertions.*
+import com.varabyte.truthish.*
 import com.varabyte.truthish.failure.DetailsFor
 import com.varabyte.truthish.failure.MultipleReportsError
 import com.varabyte.truthish.failure.assertSubstrings
 import kotlin.test.Test
 import kotlin.test.fail
 
-class PairingAsserts {
+class PairedAssertionsTest {
     data class User(val id: Int, val name: String, val age: Int)
 
     @Test

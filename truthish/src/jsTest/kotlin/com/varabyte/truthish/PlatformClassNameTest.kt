@@ -5,7 +5,7 @@ import com.varabyte.truthish.failure.assertSubstrings
 import com.varabyte.truthish.assertions.*
 import kotlin.test.Test
 
-class ClassNameAsserts {
+class PlatformClassNameTest {
     object SameHolderA { class Same }
     object SameHolderB { class Same }
 
