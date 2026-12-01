@@ -1,7 +1,13 @@
 package com.varabyte.truthish.subjects
 
+/**
+ * Return this map as an iterable of its entries, as pairs.
+ *
+ * We convert a map's entries to pairs because it is much easier for a user to write assertions around it,
+ * e.g. `assertThat(map).contains('e' to 101)`
+ */
 // Return as a set, so reports show the entries the way a map is shown, e.g. `{ "a" to 1 }`
-internal fun <K, V> Map<K, V>.toIterable(): Iterable<Pair<K, V>> = entries.map { it.toPair() }.toSet()
+internal fun <K, V> Map<K, V>.toKeyValuePairs(): Iterable<Pair<K, V>> = entries.map { it.toPair() }.toSet()
 
 /**
  * A subject useful for testing the state of a [Map]'s entries.
@@ -23,9 +29,11 @@ internal fun <K, V> Map<K, V>.toIterable(): Iterable<Pair<K, V>> = entries.map {
  * assertThat(map.values).containsAllIn(97, 122)
  * ```
  */
-class MapSubject<K, V>(internal val actualMap: Map<K, V>) : IterableSubject<Pair<K, V>>(
-    actualMap.toIterable(),
+class MapSubject<K, V>(actual: Map<K, V>) : ContainmentSubject<Map<K, V>, Pair<K, V>>(
+    actual,
     // Maps are already keyed, so let's take advantage of that by registering a default pairing for them
     // This has the effect of highlighting differing expected / actual values that have the same key
     pairing = { actual, expected -> actual.first == expected.first },
-)
+) {
+    override fun Map<K, V>.toIterable() = toKeyValuePairs()
+}

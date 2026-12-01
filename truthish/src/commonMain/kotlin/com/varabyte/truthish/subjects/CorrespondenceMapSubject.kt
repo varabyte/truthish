@@ -15,7 +15,7 @@ class CorrespondenceMapSubject<K, V, E> internal constructor(
     correspondence: Correspondence<V, E>,
 ) : CorrespondenceSubject<Pair<K, V>, Pair<K, E>>(
     parent,
-    IterableSnapshot(actualMap.toIterable()),
+    IterableSnapshot(actualMap.toKeyValuePairs()),
     Correspondence(correspondence.description) { actual, expected ->
         actual.first == expected.first && correspondence.compare(actual.second, expected.second)
     },

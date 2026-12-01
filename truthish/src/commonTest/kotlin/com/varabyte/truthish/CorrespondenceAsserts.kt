@@ -337,13 +337,6 @@ class CorrespondenceAsserts {
     }
 
     @Test
-    fun mapEntriesCanBeComparedToo() {
-        assertThat(mapOf("a" to 1, "b" to 2))
-            .comparingElementsUsing(Correspondence.transforming("has key") { entry: Pair<String, Int> -> entry.first })
-            .containsExactly("a", "b")
-    }
-
-    @Test
     fun mapValuesCanBeComparedWithACorrespondence() {
         val prices = mapOf("apple" to 1.5, "pear" to 2.5)
         val subject = assertThat(prices).comparingValuesUsing(Correspondence.within(0.1))

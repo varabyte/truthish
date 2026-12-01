@@ -11,14 +11,14 @@ import com.varabyte.truthish.subjects.KeepStartContext
 import com.varabyte.truthish.subjects.MapSubject
 import com.varabyte.truthish.subjects.PairedSubject
 import com.varabyte.truthish.subjects.toCenteredOnContext
-import com.varabyte.truthish.subjects.toIterable
+import com.varabyte.truthish.subjects.toKeyValuePairs
 import com.varabyte.truthish.util.truncate.Anchor
 import com.varabyte.truthish.util.truncate.Truncation
 
 fun <K, V> MapSubject<K, V>.isEqualTo(expected: Map<K, V>) {
-    if (actualMap != expected) {
+    if (actual != expected) {
         val expectedEntries = expected.toList()
-        val actualEntries = actualMap.toList()
+        val actualEntries = actual.toList()
         val missing = expectedEntries - actualEntries.toSet()
         val extraneous = actualEntries - expectedEntries.toSet()
         // Each side centers on its own first entry that the other side lacks
@@ -34,7 +34,7 @@ fun <K, V> MapSubject<K, V>.isEqualTo(expected: Map<K, V>) {
                 Summaries.EXPECTED_EQUAL,
                 DetailsFor.expectedActual(
                     expected,
-                    actualMap,
+                    actual,
                     expectedContext = firstMissingIndex.toCenteredOnContext(),
                     actualContext = firstExtraneousIndex.toCenteredOnContext(),
                 ).apply {
@@ -55,31 +55,31 @@ fun <K, V> MapSubject<K, V>.isEqualTo(expected: Map<K, V>) {
 }
 
 fun <K, V> MapSubject<K, V>.isNotEqualTo(expected: Map<K, V>) {
-    if (actualMap == expected) {
-        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actualMap)))
+    if (actual == expected) {
+        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actual)))
     }
 }
 
 fun <K, V> MapSubject<K, V>.containsKey(key: K) {
-    if (!actualMap.containsKey(key)) {
+    if (!actual.containsKey(key)) {
         report(
             Report(
                 Summaries.EXPECTED_COLLECTION_CONTAINS,
-                DetailsFor.expectedActual("to contain key", key, actualMap.keys)
+                DetailsFor.expectedActual("to contain key", key, actual.keys)
             )
         )
     }
 }
 
 fun <K, V> MapSubject<K, V>.containsValue(value: V) {
-    if (!actualMap.containsValue(value)) {
+    if (!actual.containsValue(value)) {
         report(
             Report(
                 Summaries.EXPECTED_COLLECTION_CONTAINS,
                 DetailsFor.expectedActual(
                     "to contain value",
                     value,
-                    actualMap.values,
+                    actual.values,
                 )
             )
         )
@@ -87,15 +87,15 @@ fun <K, V> MapSubject<K, V>.containsValue(value: V) {
 }
 
 fun <K, V> MapSubject<K, V>.doesNotContainKey(key: K) {
-    if (actualMap.containsKey(key)) {
-        val foundAtContext = StringifierContext(Truncation.Anchored(Anchor.CenteredOn(actualMap.keys.indexOf(key))))
+    if (actual.containsKey(key)) {
+        val foundAtContext = StringifierContext(Truncation.Anchored(Anchor.CenteredOn(actual.keys.indexOf(key))))
         report(
             Report(
                 Summaries.EXPECTED_COLLECTION_NOT_CONTAINS,
                 DetailsFor.expectedActual(
                     "not to contain key",
                     key,
-                    actualMap.keys,
+                    actual.keys,
                     actualContext = foundAtContext,
                 )
             )
@@ -104,9 +104,9 @@ fun <K, V> MapSubject<K, V>.doesNotContainKey(key: K) {
 }
 
 fun <K, V> MapSubject<K, V>.doesNotContainValue(value: V) {
-    if (actualMap.containsValue(value)) {
+    if (actual.containsValue(value)) {
         val foundAtContext = StringifierContext(
-            Truncation.Anchored(Anchor.CenteredOn(actualMap.values.indexOf(value)))
+            Truncation.Anchored(Anchor.CenteredOn(actual.values.indexOf(value)))
         )
         report(
             Report(
@@ -114,7 +114,7 @@ fun <K, V> MapSubject<K, V>.doesNotContainValue(value: V) {
                 DetailsFor.expectedActual(
                     "not to contain value",
                     value,
-                    actualMap.values,
+                    actual.values,
                     actualContext = foundAtContext,
                 )
             )
@@ -128,15 +128,15 @@ fun <K, V> MapSubject<K, V>.doesNotContainValue(value: V) {
  * In other words, this method should be preferred over a raw `contains`.
  */
 fun <K, V> MapSubject<K, V>.containsEntry(key: K, value: V) {
-    if (actualMap.containsKey(key) && actualMap[key] == value) return
-    val keyIndex = actualMap.keys.indexOf(key).takeIf { it >= 0 }
+    if (actual.containsKey(key) && actual[key] == value) return
+    val keyIndex = actual.keys.indexOf(key).takeIf { it >= 0 }
     report(
         Report(
             Summaries.EXPECTED_COLLECTION_CONTAINS,
             DetailsFor.expectedActual(
                 "to contain",
                 key to value,
-                actualMap.toIterable(),
+                actual.toKeyValuePairs(),
                 actualContext = keyIndex.toCenteredOnContext(),
             )
         )
@@ -145,10 +145,10 @@ fun <K, V> MapSubject<K, V>.containsEntry(key: K, value: V) {
 
 fun <K, V> MapSubject<K, V>.doesNotContainEntry(key: K, value: V) = doesNotContain(key to value)
 
-fun <K, V> MapSubject<K, V>.containsAnyIn(other: Map<K, V>) = containsAnyIn(other.toIterable())
-fun <K, V> MapSubject<K, V>.containsAllIn(other: Map<K, V>) = containsAllIn(other.toIterable())
-fun <K, V> MapSubject<K, V>.containsNoneIn(other: Map<K, V>) = containsNoneIn(other.toIterable())
-fun <K, V> MapSubject<K, V>.containsExactly(other: Map<K, V>) = containsExactly(other.toIterable())
+fun <K, V> MapSubject<K, V>.containsAnyIn(other: Map<K, V>) = containsAnyIn(other.toKeyValuePairs())
+fun <K, V> MapSubject<K, V>.containsAllIn(other: Map<K, V>) = containsAllIn(other.toKeyValuePairs())
+fun <K, V> MapSubject<K, V>.containsNoneIn(other: Map<K, V>) = containsNoneIn(other.toKeyValuePairs())
+fun <K, V> MapSubject<K, V>.containsExactly(other: Map<K, V>) = containsExactly(other.toKeyValuePairs())
 
 /**
  * Like [PairedSubject.explainingMismatchesWith], but for a map, where entries are already paired by key.
@@ -186,7 +186,7 @@ fun <K, V> MapSubject<K, V>.explainingMismatchesWith(explainer: MismatchExplaine
  * would allow the test to pass even if "patient1" mapped to `134.8` and "patient2" mapped to `85.0`.
  */
 fun <K, V, E> MapSubject<K, V>.comparingValuesUsing(correspondence: Correspondence<V, E>) =
-    CorrespondenceMapSubject(this, actualMap, correspondence)
+    CorrespondenceMapSubject(this, actual, correspondence)
 
 /**
  * Like [MapSubject.comparingValuesUsing], for a one-off correspondence written inline.
@@ -205,11 +205,12 @@ fun <K, V, E> MapSubject<K, V>.comparingValuesUsing(
     predicate: (actual: V, expected: E) -> Boolean,
 ) = comparingValuesUsing(Correspondence(description, predicate))
 
-fun <K, V, E> CorrespondenceMapSubject<K, V, E>.containsAnyIn(other: Map<K, E>) = containsAnyIn(other.toIterable())
-fun <K, V, E> CorrespondenceMapSubject<K, V, E>.containsAllIn(other: Map<K, E>) = containsAllIn(other.toIterable())
-fun <K, V, E> CorrespondenceMapSubject<K, V, E>.containsNoneIn(other: Map<K, E>) = containsNoneIn(other.toIterable())
+fun <K, V, E> CorrespondenceMapSubject<K, V, E>.containsAnyIn(other: Map<K, E>) = containsAnyIn(other.toKeyValuePairs())
+fun <K, V, E> CorrespondenceMapSubject<K, V, E>.containsAllIn(other: Map<K, E>) = containsAllIn(other.toKeyValuePairs())
+fun <K, V, E> CorrespondenceMapSubject<K, V, E>.containsNoneIn(other: Map<K, E>) =
+    containsNoneIn(other.toKeyValuePairs())
 fun <K, V, E> CorrespondenceMapSubject<K, V, E>.containsExactly(other: Map<K, E>) =
-    containsExactly(other.toIterable())
+    containsExactly(other.toKeyValuePairs())
 
 /**
  * Like [MapSubject.explainingMismatchesWith], for a map whose values are compared using a correspondence. So
@@ -219,6 +220,6 @@ fun <K, V, E> CorrespondenceMapSubject<K, V, E>.explainingMismatchesWith(explain
     PairedSubject(asserter.withExplainer { actual, expected -> explainer(actual.second, expected.second) })
 
 fun <K, V, E> PairedSubject<Pair<K, V>, Pair<K, E>>.containsAllIn(other: Map<K, E>) =
-    containsAllIn(other.toIterable())
+    containsAllIn(other.toKeyValuePairs())
 fun <K, V, E> PairedSubject<Pair<K, V>, Pair<K, E>>.containsExactly(other: Map<K, E>) =
-    containsExactly(other.toIterable())
+    containsExactly(other.toKeyValuePairs())
