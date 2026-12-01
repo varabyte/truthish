@@ -15,36 +15,36 @@ import com.varabyte.truthish.subjects.ShortArraySubject
 import com.varabyte.truthish.subjects.expectedActualLists
 
 fun <T> ArraySubject<T>.isEqualTo(expected: Array<T>) {
-    if (!actualArray.contentEquals(expected)) {
+    if (!actual.contentEquals(expected)) {
         report(
             Report(
                 Summaries.EXPECTED_EQUAL,
-                DetailsFor.expectedActualLists(expected.toList(), actualArray.toList())
+                DetailsFor.expectedActualLists(expected.toList(), actual.toList())
             )
         )
     }
 }
 
 fun <T> ArraySubject<T>.isNotEqualTo(expected: Array<T>) {
-    if (actualArray.contentEquals(expected)) {
-        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actualArray.toList())))
+    if (actual.contentEquals(expected)) {
+        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actual.toList())))
     }
 }
 
 fun BooleanArraySubject.isEqualTo(expected: BooleanArray) {
-    if (!actualPrimitiveArray.contentEquals(expected)) {
+    if (!actual.contentEquals(expected)) {
         report(
             Report(
                 Summaries.EXPECTED_EQUAL,
-                DetailsFor.expectedActualLists(expected.toList(), actualPrimitiveArray.toList())
+                DetailsFor.expectedActualLists(expected.toList(), actual.toList())
             )
         )
     }
 }
 
 fun BooleanArraySubject.isNotEqualTo(expected: BooleanArray) {
-    if (actualPrimitiveArray.contentEquals(expected)) {
-        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actualPrimitiveArray.toList())))
+    if (actual.contentEquals(expected)) {
+        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actual.toList())))
     }
 }
 
@@ -54,19 +54,19 @@ fun BooleanArraySubject.containsNoneIn(other: BooleanArray) = containsNoneIn(oth
 fun BooleanArraySubject.containsExactly(other: BooleanArray) = containsExactly(other.toTypedArray())
 
 fun ByteArraySubject.isEqualTo(expected: ByteArray) {
-    if (!actualPrimitiveArray.contentEquals(expected)) {
+    if (!actual.contentEquals(expected)) {
         report(
             Report(
                 Summaries.EXPECTED_EQUAL,
-                DetailsFor.expectedActualLists(expected.toList(), actualPrimitiveArray.toList())
+                DetailsFor.expectedActualLists(expected.toList(), actual.toList())
             )
         )
     }
 }
 
 fun ByteArraySubject.isNotEqualTo(expected: ByteArray) {
-    if (actualPrimitiveArray.contentEquals(expected)) {
-        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actualPrimitiveArray.toList())))
+    if (actual.contentEquals(expected)) {
+        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actual.toList())))
     }
 }
 
@@ -76,19 +76,19 @@ fun ByteArraySubject.containsNoneIn(other: ByteArray) = containsNoneIn(other.toT
 fun ByteArraySubject.containsExactly(other: ByteArray) = containsExactly(other.toTypedArray())
 
 fun CharArraySubject.isEqualTo(expected: CharArray) {
-    if (!actualPrimitiveArray.contentEquals(expected)) {
+    if (!actual.contentEquals(expected)) {
         report(
             Report(
                 Summaries.EXPECTED_EQUAL,
-                DetailsFor.expectedActualLists(expected.toList(), actualPrimitiveArray.toList())
+                DetailsFor.expectedActualLists(expected.toList(), actual.toList())
             )
         )
     }
 }
 
 fun CharArraySubject.isNotEqualTo(expected: CharArray) {
-    if (actualPrimitiveArray.contentEquals(expected)) {
-        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actualPrimitiveArray.toList())))
+    if (actual.contentEquals(expected)) {
+        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actual.toList())))
     }
 }
 
@@ -98,19 +98,19 @@ fun CharArraySubject.containsNoneIn(other: CharArray) = containsNoneIn(other.toT
 fun CharArraySubject.containsExactly(other: CharArray) = containsExactly(other.toTypedArray())
 
 fun ShortArraySubject.isEqualTo(expected: ShortArray) {
-    if (!actualPrimitiveArray.contentEquals(expected)) {
+    if (!actual.contentEquals(expected)) {
         report(
             Report(
                 Summaries.EXPECTED_EQUAL,
-                DetailsFor.expectedActualLists(expected.toList(), actualPrimitiveArray.toList())
+                DetailsFor.expectedActualLists(expected.toList(), actual.toList())
             )
         )
     }
 }
 
 fun ShortArraySubject.isNotEqualTo(expected: ShortArray) {
-    if (actualPrimitiveArray.contentEquals(expected)) {
-        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actualPrimitiveArray.toList())))
+    if (actual.contentEquals(expected)) {
+        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actual.toList())))
     }
 }
 
@@ -120,19 +120,19 @@ fun ShortArraySubject.containsNoneIn(other: ShortArray) = containsNoneIn(other.t
 fun ShortArraySubject.containsExactly(other: ShortArray) = containsExactly(other.toTypedArray())
 
 fun IntArraySubject.isEqualTo(expected: IntArray) {
-    if (!actualPrimitiveArray.contentEquals(expected)) {
+    if (!actual.contentEquals(expected)) {
         report(
             Report(
                 Summaries.EXPECTED_EQUAL,
-                DetailsFor.expectedActualLists(expected.toList(), actualPrimitiveArray.toList())
+                DetailsFor.expectedActualLists(expected.toList(), actual.toList())
             )
         )
     }
 }
 
 fun IntArraySubject.isNotEqualTo(expected: IntArray) {
-    if (actualPrimitiveArray.contentEquals(expected)) {
-        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actualPrimitiveArray.toList())))
+    if (actual.contentEquals(expected)) {
+        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actual.toList())))
     }
 }
 
@@ -142,19 +142,19 @@ fun IntArraySubject.containsNoneIn(other: IntArray) = containsNoneIn(other.toTyp
 fun IntArraySubject.containsExactly(other: IntArray) = containsExactly(other.toTypedArray())
 
 fun LongArraySubject.isEqualTo(expected: LongArray) {
-    if (!actualPrimitiveArray.contentEquals(expected)) {
+    if (!actual.contentEquals(expected)) {
         report(
             Report(
                 Summaries.EXPECTED_EQUAL,
-                DetailsFor.expectedActualLists(expected.toList(), actualPrimitiveArray.toList())
+                DetailsFor.expectedActualLists(expected.toList(), actual.toList())
             )
         )
     }
 }
 
 fun LongArraySubject.isNotEqualTo(expected: LongArray) {
-    if (actualPrimitiveArray.contentEquals(expected)) {
-        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actualPrimitiveArray.toList())))
+    if (actual.contentEquals(expected)) {
+        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actual.toList())))
     }
 }
 
@@ -164,19 +164,19 @@ fun LongArraySubject.containsNoneIn(other: LongArray) = containsNoneIn(other.toT
 fun LongArraySubject.containsExactly(other: LongArray) = containsExactly(other.toTypedArray())
 
 fun FloatArraySubject.isEqualTo(expected: FloatArray) {
-    if (!actualPrimitiveArray.contentEquals(expected)) {
+    if (!actual.contentEquals(expected)) {
         report(
             Report(
                 Summaries.EXPECTED_EQUAL,
-                DetailsFor.expectedActualLists(expected.toList(), actualPrimitiveArray.toList())
+                DetailsFor.expectedActualLists(expected.toList(), actual.toList())
             )
         )
     }
 }
 
 fun FloatArraySubject.isNotEqualTo(expected: FloatArray) {
-    if (actualPrimitiveArray.contentEquals(expected)) {
-        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actualPrimitiveArray.toList())))
+    if (actual.contentEquals(expected)) {
+        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actual.toList())))
     }
 }
 
@@ -186,19 +186,19 @@ fun FloatArraySubject.containsNoneIn(other: FloatArray) = containsNoneIn(other.t
 fun FloatArraySubject.containsExactly(other: FloatArray) = containsExactly(other.toTypedArray())
 
 fun DoubleArraySubject.isEqualTo(expected: DoubleArray) {
-    if (!actualPrimitiveArray.contentEquals(expected)) {
+    if (!actual.contentEquals(expected)) {
         report(
             Report(
                 Summaries.EXPECTED_EQUAL,
-                DetailsFor.expectedActualLists(expected.toList(), actualPrimitiveArray.toList())
+                DetailsFor.expectedActualLists(expected.toList(), actual.toList())
             )
         )
     }
 }
 
 fun DoubleArraySubject.isNotEqualTo(expected: DoubleArray) {
-    if (actualPrimitiveArray.contentEquals(expected)) {
-        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actualPrimitiveArray.toList())))
+    if (actual.contentEquals(expected)) {
+        report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actual.toList())))
     }
 }
 

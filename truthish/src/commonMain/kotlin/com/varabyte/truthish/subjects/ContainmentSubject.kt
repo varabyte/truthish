@@ -6,7 +6,7 @@ package com.varabyte.truthish.subjects
  * This class is extended with assertions about which elements it holds, e.g. `contains` or `containsExactly`.
  *
  * The passed in collection is snapshotted, meaning they are read only once, which is important since some collections
- * can't be read twice (e.g. a sequence).
+ * can't be read twice.
  *
  * @param pairing How mismatched elements are paired by default, if at all. See [ContainmentAsserter].
  */

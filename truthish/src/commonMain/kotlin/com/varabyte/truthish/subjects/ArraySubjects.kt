@@ -1,27 +1,37 @@
 package com.varabyte.truthish.subjects
 
-open class ArraySubject<T>(internal val actualArray: Array<T>) : IterableSubject<T>(actualArray.toList())
+class ArraySubject<T>(actual: Array<T>) : ElementsSubject<Array<T>, T>(actual) {
+    override fun Array<T>.toIterable() = asList()
+}
 
-class BooleanArraySubject(internal val actualPrimitiveArray: BooleanArray) :
-    ArraySubject<Boolean>(actualPrimitiveArray.toTypedArray())
+class BooleanArraySubject(actual: BooleanArray) : ElementsSubject<BooleanArray, Boolean>(actual) {
+    override fun BooleanArray.toIterable() = asList()
+}
 
-class ByteArraySubject(internal val actualPrimitiveArray: ByteArray) :
-    ArraySubject<Byte>(actualPrimitiveArray.toTypedArray())
+class ByteArraySubject(actual: ByteArray) : ElementsSubject<ByteArray, Byte>(actual) {
+    override fun ByteArray.toIterable() = asList()
+}
 
-class CharArraySubject(internal val actualPrimitiveArray: CharArray) :
-    ArraySubject<Char>(actualPrimitiveArray.toTypedArray())
+class CharArraySubject(actual: CharArray) : ElementsSubject<CharArray, Char>(actual) {
+    override fun CharArray.toIterable() = asList()
+}
 
-class ShortArraySubject(internal val actualPrimitiveArray: ShortArray) :
-    ArraySubject<Short>(actualPrimitiveArray.toTypedArray())
+class ShortArraySubject(actual: ShortArray) : ElementsSubject<ShortArray, Short>(actual) {
+    override fun ShortArray.toIterable() = asList()
+}
 
-class IntArraySubject(internal val actualPrimitiveArray: IntArray) :
-    ArraySubject<Int>(actualPrimitiveArray.toTypedArray())
+class IntArraySubject(actual: IntArray) : ElementsSubject<IntArray, Int>(actual) {
+    override fun IntArray.toIterable() = asList()
+}
 
-class LongArraySubject(internal val actualPrimitiveArray: LongArray) :
-    ArraySubject<Long>(actualPrimitiveArray.toTypedArray())
+class LongArraySubject(actual: LongArray) : ElementsSubject<LongArray, Long>(actual) {
+    override fun LongArray.toIterable() = asList()
+}
 
-class FloatArraySubject(internal val actualPrimitiveArray: FloatArray) :
-    ArraySubject<Float>(actualPrimitiveArray.toTypedArray())
+class FloatArraySubject(actual: FloatArray) : ElementsSubject<FloatArray, Float>(actual) {
+    override fun FloatArray.toIterable() = asList()
+}
 
-class DoubleArraySubject(internal val actualPrimitiveArray: DoubleArray) :
-    ArraySubject<Double>(actualPrimitiveArray.toTypedArray())
+class DoubleArraySubject(actual: DoubleArray) : ElementsSubject<DoubleArray, Double>(actual) {
+    override fun DoubleArray.toIterable() = asList()
+}

@@ -11,7 +11,10 @@ import com.varabyte.truthish.util.truncate.Truncator
 internal val KeepStartContext = StringifierContext(Truncation.Anchored(Anchor.CenteredOn(0)))
 
 /**
- * A subject for an iterable, which it reads only once, since some can't be read twice (e.g. a sequence).
+ * A subject for an iterable.
+ *
+ * Note that the passed in iterable will be read only once (to make a copy of its elements). See
+ * the [ContainmentSubject] docs for more details.
  */
 open class IterableSubject<T>(actual: Iterable<T>) : ElementsSubject<Iterable<T>, T>(actual) {
     override fun Iterable<T>.toIterable() = this
@@ -32,7 +35,10 @@ internal fun DetailsFor.expectedActualSets(expected: Set<*>, actual: Set<*>): De
 }
 
 /**
- * A copy of an iterable, read only once, since some can't be read twice (e.g. a sequence).
+ * A snapshot copy of an iterable.
+ *
+ * There are iterable values that can only be consumed once. Therefore, this class consumes it, making a copy which can
+ * be used in tests and reports.
  *
  * The copy also guards against the original changing before a deferred report renders it.
  */

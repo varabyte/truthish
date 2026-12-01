@@ -157,7 +157,6 @@ class ArrayAsserts {
                 booleanArrayOf(true, false, true)
             )
             assertThat(booleanArrayOf(true, false, true)).isNotEqualTo(booleanArrayOf(true, false, false))
-            assertThat(booleanArrayOf(true, false, true)).isEqualTo(arrayOf(true, false, true))
 
             assertThat(booleanArrayOf(true, false, true)).isNotEmpty()
             assertThat(booleanArrayOf(true, false, true)).hasSize(3)
@@ -255,7 +254,6 @@ class ArrayAsserts {
             // Test true statements
             assertThat(byteArrayOf(1, 2, 3)).isEqualTo(byteArrayOf(1, 2, 3))
             assertThat(byteArrayOf(1, 2, 3)).isNotEqualTo(byteArrayOf(1, 2, 4))
-            assertThat(byteArrayOf(1, 2, 3)).isEqualTo(arrayOf(1, 2, 3))
 
             assertThat(byteArrayOf(1, 2, 3)).isNotEmpty()
             assertThat(byteArrayOf(1, 2, 3)).hasSize(3)
@@ -365,7 +363,6 @@ class ArrayAsserts {
             // Test true statements
             assertThat(charArrayOf('a', 'b', 'c')).isEqualTo(charArrayOf('a', 'b', 'c'))
             assertThat(charArrayOf('a', 'b', 'c')).isNotEqualTo(charArrayOf('a', 'b', 'd'))
-            assertThat(charArrayOf('a', 'b', 'c')).isEqualTo(arrayOf('a', 'b', 'c'))
 
             assertThat(charArrayOf('a', 'b', 'c')).isNotEmpty()
             assertThat(charArrayOf('a', 'b', 'c')).hasSize(3)
@@ -474,7 +471,6 @@ class ArrayAsserts {
             // Test true statements
             assertThat(shortArrayOf(1, 2, 3)).isEqualTo(shortArrayOf(1, 2, 3))
             assertThat(shortArrayOf(1, 2, 3)).isNotEqualTo(shortArrayOf(1, 2, 4))
-            assertThat(shortArrayOf(1, 2, 3)).isEqualTo(arrayOf(1, 2, 3))
 
             assertThat(shortArrayOf(1, 2, 3)).isNotEmpty()
             assertThat(shortArrayOf(1, 2, 3)).hasSize(3)
@@ -583,7 +579,6 @@ class ArrayAsserts {
             // Test true statements
             assertThat(intArrayOf(1, 2, 3)).isEqualTo(intArrayOf(1, 2, 3))
             assertThat(intArrayOf(1, 2, 3)).isNotEqualTo(intArrayOf(1, 2, 4))
-            assertThat(intArrayOf(1, 2, 3)).isEqualTo(arrayOf(1, 2, 3))
 
             assertThat(intArrayOf(1, 2, 3)).isNotEmpty()
             assertThat(intArrayOf(1, 2, 3)).hasSize(3)
@@ -692,7 +687,6 @@ class ArrayAsserts {
             // Test true statements
             assertThat(longArrayOf(1, 2, 3)).isEqualTo(longArrayOf(1, 2, 3))
             assertThat(longArrayOf(1, 2, 3)).isNotEqualTo(longArrayOf(1, 2, 4))
-            assertThat(longArrayOf(1, 2, 3)).isEqualTo(arrayOf(1, 2, 3))
 
             assertThat(longArrayOf(1, 2, 3)).isNotEmpty()
             assertThat(longArrayOf(1, 2, 3)).hasSize(3)
@@ -801,7 +795,6 @@ class ArrayAsserts {
             // Test true statements
             assertThat(floatArrayOf(1f, 2f, 3f)).isEqualTo(floatArrayOf(1f, 2f, 3f))
             assertThat(floatArrayOf(1f, 2f, 3f)).isNotEqualTo(floatArrayOf(1f, 2f, 4f))
-            assertThat(floatArrayOf(1f, 2f, 3f)).isEqualTo(arrayOf(1f, 2f, 3f))
 
             assertThat(floatArrayOf(1f, 2f, 3f)).isNotEmpty()
             assertThat(floatArrayOf(1f, 2f, 3f)).hasSize(3)
@@ -910,7 +903,6 @@ class ArrayAsserts {
             // Test true statements
             assertThat(doubleArrayOf(1.0, 2.0, 3.0)).isEqualTo(doubleArrayOf(1.0, 2.0, 3.0))
             assertThat(doubleArrayOf(1.0, 2.0, 3.0)).isNotEqualTo(doubleArrayOf(1.0, 2.0, 4.0))
-            assertThat(doubleArrayOf(1.0, 2.0, 3.0)).isEqualTo(arrayOf(1.0, 2.0, 3.0))
 
             assertThat(doubleArrayOf(1.0, 2.0, 3.0)).isNotEmpty()
             assertThat(doubleArrayOf(1.0, 2.0, 3.0)).hasSize(3)
