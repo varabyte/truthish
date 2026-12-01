@@ -83,7 +83,7 @@ fun <T : Comparable<T>> ElementsSubject<*, T>.isInOrder(strict: Boolean = false)
  * ```
  */
 fun <T, E> ElementsSubject<*, T>.comparingElementsUsing(correspondence: Correspondence<T, E>) =
-    ElementsCorrespondenceSubject(this, actualSnapshot, correspondence)
+    ElementsCorrespondenceSubject(this, correspondence)
 
 /**
  * Like [ElementsSubject.comparingElementsUsing], for a one-off correspondence written inline.

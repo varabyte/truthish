@@ -4,7 +4,6 @@ import com.varabyte.truthish.Correspondence
 import com.varabyte.truthish.failure.AnyStringifier
 import com.varabyte.truthish.failure.Details
 import com.varabyte.truthish.failure.DetailsFor
-import com.varabyte.truthish.failure.Reportable
 
 /**
  * Assertions about a collection whose elements are compared with expected ones using a [Correspondence].
@@ -14,17 +13,18 @@ import com.varabyte.truthish.failure.Reportable
  * Failures are reported through the collection's subject, so any message, name and failure
  * strategy (e.g. inside `assertAll`) applied to the parent still apply here.
  *
- * @param pairing How mismatched elements are paired by default, if at all. See [ContainmentAsserter].
+ * @param parent The subject whose elements are compared.
+ * @param pairing Optional predicate for whether an actual element is probably the one a missing expected element was
+ *   meant to be, e.g. map entries with the same key, so failure reports show the two together.
  */
-abstract class CorrespondenceSubject<A, E> internal constructor(
-    parent: Reportable,
-    actual: IterableSnapshot<A>,
+abstract class CorrespondenceSubject<A, E> protected constructor(
+    parent: ContainmentSubject<*, A>,
     correspondence: Correspondence<A, E>,
-    pairing: ((actual: A, expected: E) -> Boolean)?,
+    pairing: ((actual: A, expected: E) -> Boolean)? = null,
 ) {
     internal val asserter = ContainmentAsserter(
         parent,
-        actual,
+        parent.actualSnapshot,
         ElementComparison.Using(correspondence::compare),
         interceptDetails = { it.addTestingWhether(correspondence) },
         pairer = pairing?.let { ContainmentAsserter.MismatchPairer(it) },

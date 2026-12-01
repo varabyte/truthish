@@ -186,7 +186,7 @@ fun <K, V> MapSubject<K, V>.explainingMismatchesWith(explainer: MismatchExplaine
  * would allow the test to pass even if "patient1" mapped to `134.8` and "patient2" mapped to `85.0`.
  */
 fun <K, V, E> MapSubject<K, V>.comparingValuesUsing(correspondence: Correspondence<V, E>) =
-    MapCorrespondenceSubject(this, actualSnapshot, correspondence)
+    MapCorrespondenceSubject(this, correspondence)
 
 /**
  * Like [MapSubject.comparingValuesUsing], for a one-off correspondence written inline.

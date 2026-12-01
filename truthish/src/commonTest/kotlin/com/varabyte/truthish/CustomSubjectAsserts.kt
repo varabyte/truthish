@@ -8,6 +8,7 @@ import com.varabyte.truthish.failure.derivedFrom
 import com.varabyte.truthish.failure.valueOf
 import com.varabyte.truthish.assertions.*
 import com.varabyte.truthish.subjects.ContainmentSubject
+import com.varabyte.truthish.subjects.CorrespondenceSubject
 import com.varabyte.truthish.subjects.ElementsSubject
 import com.varabyte.truthish.subjects.Subject
 import kotlin.test.Test
@@ -38,7 +39,21 @@ class CustomSubjectAsserts {
         pairing = { actual, expected -> actual.first == expected.first },
     ) {
         override fun Multimap<K, V>.toIterable() = valuesByKey.flatMap { (key, values) -> values.map { key to it } }
+
+        fun <E> comparingValuesUsing(correspondence: Correspondence<V, E>) =
+            MultimapCorrespondenceSubject(this, correspondence)
     }
+
+    class MultimapCorrespondenceSubject<K, V, E>(
+        parent: MultimapSubject<K, V>,
+        correspondence: Correspondence<V, E>,
+    ) : CorrespondenceSubject<Pair<K, V>, Pair<K, E>>(
+        parent,
+        Correspondence(correspondence.description) { actual, expected ->
+            actual.first == expected.first && correspondence.compare(actual.second, expected.second)
+        },
+        pairing = { actual, expected -> actual.first == expected.first },
+    )
 
     private fun <K, V> AssertionEntryPoint.that(multimap: Multimap<K, V>) = prepare(MultimapSubject(multimap))
     private fun <K, V> assertThat(multimap: Multimap<K, V>) = AssertionEntryPoint.that(multimap)
@@ -80,6 +95,21 @@ class CustomSubjectAsserts {
             Summaries.EXPECTED_COLLECTION_CONTAINS_EXACTLY,
             // Paired by key, like a map's entries
             DetailsFor.MISMATCH, "expected \"b\" to 4", "but was  \"b\" to 3",
+        )
+    }
+
+    @Test
+    fun customCorrespondenceSubject() {
+        val multimap = Multimap(mapOf("a" to listOf("apple", "avocado"), "b" to listOf("banana")))
+        val hasLength = Correspondence("has length") { word: String, length: Int -> word.length == length }
+        assertThat(multimap).comparingValuesUsing(hasLength).containsExactly("a" to 5, "a" to 7, "b" to 6)
+
+        assertThrows<AssertionError> {
+            assertThat(multimap).comparingValuesUsing(hasLength).containsExactly("a" to 5, "a" to 7, "b" to 5)
+        }.assertSubstrings(
+            Summaries.EXPECTED_COLLECTION_CONTAINS_EXACTLY,
+            DetailsFor.TESTING_WHETHER, "actual value has length expected value",
+            DetailsFor.MISMATCH, "expected \"b\" to 5", "but was  \"b\" to \"banana\"",
         )
     }
 
