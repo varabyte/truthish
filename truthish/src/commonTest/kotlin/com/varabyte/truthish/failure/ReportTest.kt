@@ -41,6 +41,7 @@ class ReportTest {
                     "Array" to arrayOf("a", "b"),
                     "Int array" to intArrayOf(1, 2),
                     "Char array" to charArrayOf('a', 'b'),
+                    "Sequence" to sequenceOf(1, 2),
                     "Pair" to ('a' to 1),
                     "Nested pair" to ((1 to 2) to (3 to 4)),
                     "Triple" to Triple("a", 'b', 3),
@@ -63,6 +64,7 @@ class ReportTest {
             Array      : [ "a", "b" ]
             Int array  : [ 1, 2 ]
             Char array : [ 'a', 'b' ]
+            Sequence   : [ 1, 2 ]
             Pair       : 'a' to 1
             Nested pair: (1 to 2) to (3 to 4)
             Triple     : ("a", 'b', 3)

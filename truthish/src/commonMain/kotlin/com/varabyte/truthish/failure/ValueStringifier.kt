@@ -77,6 +77,7 @@ sealed class ValueStringifier(private val value: Any?) {
                 is Triple<*, *, *> -> TripleStringifier(value, truncation)
                 is Set<*> -> SetStringifier(value, truncation)
                 is Iterable<*> -> IterableStringifier(value, truncation)
+                is Sequence<*> -> SequenceStringifier(value, truncation)
                 is Array<*> -> ArrayStringifier(value, truncation)
                 is BooleanArray -> ArrayStringifier(value.toTypedArray(), truncation)
                 is ByteArray -> ArrayStringifier(value.toTypedArray(), truncation)
@@ -297,6 +298,11 @@ private class IterableStringifier(
     private val truncation: Truncation,
 ) : ValueStringifier(value) {
     override fun render() = value.joinValues("[", "]", truncation)
+}
+
+private class SequenceStringifier(private val value: Sequence<*>, private val truncation: Truncation) :
+    ValueStringifier(value) {
+    override fun render() = value.asIterable().joinValues("[", "]", truncation)
 }
 
 private class ArrayStringifier(private val value: Array<*>, private val truncation: Truncation) :

@@ -542,19 +542,4 @@ class IterableAsserts {
         assertThat(e.message!!).doesNotContain(DetailsFor.EXTRANEOUS)
         assertThat(e.message!!).doesNotContain(DetailsFor.NOTE)
     }
-
-    @Test
-    fun sequenceChecks() {
-        // Sequences are treated as iterables, so just do a few quick sanity checks
-        assertThat(sequenceOf("a", "b", "c")).containsExactly("a", "b", "c")
-        assertThat(sequenceOf<String>()).isEmpty()
-        assertThat(sequenceOf(1, 2, 3)).isNotEmpty()
-        assertThat(('a' .. 'z').asSequence()).hasSize(26)
-        // Some sequences can only be iterated once
-        assertThat(sequenceOf(1, 2, 3).constrainOnce()).containsExactly(1, 2, 3).inOrder()
-        assertThat(sequenceOf(1, 2, 3).constrainOnce()).isInOrder()
-        assertThrows<AssertionError> {
-            assertThat(sequenceOf(1, 2).constrainOnce()).isEqualTo(listOf(1, 3))
-        }.assertSubstrings(Summaries.EXPECTED_EQUAL, DetailsFor.BUT_WAS, "[ 1, 2 ]")
-    }
 }

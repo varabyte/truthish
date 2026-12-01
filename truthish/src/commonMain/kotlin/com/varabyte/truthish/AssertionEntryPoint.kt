@@ -45,7 +45,7 @@ interface AssertionEntryPoint {
 fun <T> AssertionEntryPoint.that(actual: T) = prepare(Subject(actual))
 fun <T> AssertionEntryPoint.that(actual: Iterable<T>) = prepare(IterableSubject(actual))
 fun <K, V> AssertionEntryPoint.that(actual: Map<K, V>) = prepare(MapSubject(actual))
-fun <T> AssertionEntryPoint.that(actual: Sequence<T>) = prepare(IterableSubject(actual.asIterable()))
+fun <T> AssertionEntryPoint.that(actual: Sequence<T>) = prepare(SequenceSubject(actual))
 fun <T> AssertionEntryPoint.that(actual: Array<T>) = prepare(ArraySubject(actual))
 fun AssertionEntryPoint.that(actual: BooleanArray) = prepare(BooleanArraySubject(actual))
 fun AssertionEntryPoint.that(actual: ByteArray) = prepare(ByteArraySubject(actual))

@@ -18,8 +18,7 @@ fun <T> IterableSubject<T>.isEqualTo(expected: Iterable<T>?) {
     val details = when (expected) {
         is List<*> if actual is List<*> -> DetailsFor.expectedActualLists(expected, actual)
         is Set<*> if actual is Set<*> -> DetailsFor.expectedActualSets(expected, actual)
-        // Use `snapshot` here, as in the else branch we could possibly be dealing with a one-shot sequence.
-        else -> DetailsFor.expectedActual(expected, actualSnapshot.snapshot)
+        else -> DetailsFor.expectedActual(expected, actual)
     }
     report(Report(Summaries.EXPECTED_EQUAL, details))
 }
