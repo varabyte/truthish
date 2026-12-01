@@ -6,7 +6,7 @@ import com.varabyte.truthish.failure.DetailsFor
 import com.varabyte.truthish.failure.Report
 import com.varabyte.truthish.failure.StringifierContext
 import com.varabyte.truthish.failure.Summaries
-import com.varabyte.truthish.subjects.CorrespondenceSubject
+import com.varabyte.truthish.subjects.IterableCorrespondenceSubject
 import com.varabyte.truthish.subjects.IterableSubject
 import com.varabyte.truthish.subjects.KeepStartContext
 import com.varabyte.truthish.subjects.PairedSubject
@@ -102,7 +102,7 @@ fun <T : Comparable<T>> IterableSubject<T>.isInOrder(strict: Boolean = false) = 
  * ```
  */
 fun <T, E> IterableSubject<T>.comparingElementsUsing(correspondence: Correspondence<T, E>) =
-    CorrespondenceSubject(this, actualSnapshot, correspondence)
+    IterableCorrespondenceSubject(this, actualSnapshot, correspondence)
 
 /**
  * Like [IterableSubject.comparingElementsUsing], for a one-off correspondence written inline.
@@ -166,3 +166,21 @@ fun <T> IterableSubject<T>.pairingMismatchesWhen(predicate: (actual: T, expected
  */
 fun <T> IterableSubject<T>.pairingMismatchesBy(key: (T) -> Any?) =
     pairingMismatchesWhen { actual, expected -> key(actual)?.let { it == key(expected) } ?: false }
+
+/**
+ * Like [IterableSubject.pairingMismatchesWhen][com.varabyte.truthish.assertions.pairingMismatchesWhen], for elements
+ * compared using a correspondence, where actual and expected elements can have different types.
+ *
+ * For example, pairing each warning with the fragments it was meant to contain:
+ * ```
+ * assertThat(warnings)
+ *     .comparingElementsUsing("contains every string in") { warning, fragments: List<String> ->
+ *         fragments.all { it in warning }
+ *     }
+ *     .pairingMismatchesWhen { warning, fragments -> fragments.any { it in warning } }
+ *     .containsExactly(expectedFragments)
+ * ```
+ */
+fun <A, E> IterableCorrespondenceSubject<A, E>.pairingMismatchesWhen(
+    predicate: (actual: A, expected: E) -> Boolean,
+) = PairedSubject(asserter.withPairing(predicate))

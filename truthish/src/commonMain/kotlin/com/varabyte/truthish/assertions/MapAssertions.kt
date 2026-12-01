@@ -6,7 +6,7 @@ import com.varabyte.truthish.failure.DetailsFor
 import com.varabyte.truthish.failure.Report
 import com.varabyte.truthish.failure.StringifierContext
 import com.varabyte.truthish.failure.Summaries
-import com.varabyte.truthish.subjects.CorrespondenceMapSubject
+import com.varabyte.truthish.subjects.MapCorrespondenceSubject
 import com.varabyte.truthish.subjects.KeepStartContext
 import com.varabyte.truthish.subjects.MapSubject
 import com.varabyte.truthish.subjects.PairedSubject
@@ -186,7 +186,7 @@ fun <K, V> MapSubject<K, V>.explainingMismatchesWith(explainer: MismatchExplaine
  * would allow the test to pass even if "patient1" mapped to `134.8` and "patient2" mapped to `85.0`.
  */
 fun <K, V, E> MapSubject<K, V>.comparingValuesUsing(correspondence: Correspondence<V, E>) =
-    CorrespondenceMapSubject(this, actual, correspondence)
+    MapCorrespondenceSubject(this, actualSnapshot, correspondence)
 
 /**
  * Like [MapSubject.comparingValuesUsing], for a one-off correspondence written inline.
@@ -205,18 +205,18 @@ fun <K, V, E> MapSubject<K, V>.comparingValuesUsing(
     predicate: (actual: V, expected: E) -> Boolean,
 ) = comparingValuesUsing(Correspondence(description, predicate))
 
-fun <K, V, E> CorrespondenceMapSubject<K, V, E>.containsAnyIn(other: Map<K, E>) = containsAnyIn(other.toKeyValuePairs())
-fun <K, V, E> CorrespondenceMapSubject<K, V, E>.containsAllIn(other: Map<K, E>) = containsAllIn(other.toKeyValuePairs())
-fun <K, V, E> CorrespondenceMapSubject<K, V, E>.containsNoneIn(other: Map<K, E>) =
+fun <K, V, E> MapCorrespondenceSubject<K, V, E>.containsAnyIn(other: Map<K, E>) = containsAnyIn(other.toKeyValuePairs())
+fun <K, V, E> MapCorrespondenceSubject<K, V, E>.containsAllIn(other: Map<K, E>) = containsAllIn(other.toKeyValuePairs())
+fun <K, V, E> MapCorrespondenceSubject<K, V, E>.containsNoneIn(other: Map<K, E>) =
     containsNoneIn(other.toKeyValuePairs())
-fun <K, V, E> CorrespondenceMapSubject<K, V, E>.containsExactly(other: Map<K, E>) =
+fun <K, V, E> MapCorrespondenceSubject<K, V, E>.containsExactly(other: Map<K, E>) =
     containsExactly(other.toKeyValuePairs())
 
 /**
  * Like [MapSubject.explainingMismatchesWith], for a map whose values are compared using a correspondence. So
  * [explainer] is called with the actual and expected values of the same key, which can have different types.
  */
-fun <K, V, E> CorrespondenceMapSubject<K, V, E>.explainingMismatchesWith(explainer: MismatchExplainer<V, E>) =
+fun <K, V, E> MapCorrespondenceSubject<K, V, E>.explainingMismatchesWith(explainer: MismatchExplainer<V, E>) =
     PairedSubject(asserter.withExplainer { actual, expected -> explainer(actual.second, expected.second) })
 
 fun <K, V, E> PairedSubject<Pair<K, V>, Pair<K, E>>.containsAllIn(other: Map<K, E>) =
