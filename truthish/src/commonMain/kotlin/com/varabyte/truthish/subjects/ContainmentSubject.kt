@@ -8,10 +8,14 @@ package com.varabyte.truthish.subjects
  * @param pairing Optional predicate for whether an actual element is probably the one a missing element was meant to
  *   be, e.g. map entries with the same key, so failure reports show the two together.
  */
-abstract class ContainmentSubject<C, T> protected constructor(
+// The constructor taking `pairing` is intentionally internal to prevent API misuse for third-party code. Biggest
+// concern would be a Subject subclass with a default pairing without the ability to register mismatch explainers.
+abstract class ContainmentSubject<C, T> internal constructor(
     actual: C,
-    pairing: ((actual: T, expected: T) -> Boolean)? = null,
+    pairing: ((actual: T, expected: T) -> Boolean)?,
 ) : Subject<C>(actual) {
+    protected constructor(actual: C) : this(actual, pairing = null)
+
     /**
      * Returns this container's elements as an iterable, the one form that every containment check works with.
      *
