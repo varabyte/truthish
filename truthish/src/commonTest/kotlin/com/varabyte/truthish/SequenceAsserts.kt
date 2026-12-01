@@ -49,6 +49,12 @@ class SequenceAsserts {
             assertThrows<AssertionError> {
                 assertThat(sequenceOf("a", "b", "c")).containsExactly("c", "b", "a").inOrder()
             }.assertSubstrings(Summaries.EXPECTED_COLLECTION_ORDERED)
+
+            assertThrows<AssertionError> {
+                assertThat(sequenceOf("apple", "banana"))
+                    .pairingMismatchesBy { it.first() }
+                    .containsExactly("apple", "blueberry")
+            }.assertSubstrings(DetailsFor.MISMATCH, "expected \"blueberry\"", "but was  \"banana\"")
         }
     }
 }

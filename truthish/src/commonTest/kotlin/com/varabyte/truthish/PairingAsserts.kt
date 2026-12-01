@@ -2,6 +2,7 @@ package com.varabyte.truthish
 
 import com.varabyte.truthish.assertions.*
 import com.varabyte.truthish.failure.DetailsFor
+import com.varabyte.truthish.failure.MultipleReportsError
 import com.varabyte.truthish.failure.assertSubstrings
 import kotlin.test.Test
 import kotlin.test.fail
@@ -496,5 +497,23 @@ class PairingAsserts {
                 .pairingMismatchesWhen { actual, expected -> actual.id == expected.id }
                 .containsExactly(User(2, "Bob", 40))
         }.assertSubstrings(DetailsFor.MESSAGE, "Users should match", DetailsFor.MISMATCH)
+    }
+
+    @Test
+    fun pairedFailuresAreCollectedInsideAssertAll() {
+        assertThrows<MultipleReportsError> {
+            assertAll {
+                that(listOf(User(2, "Bob", 41)))
+                    .pairingMismatchesWhen { actual, expected -> actual.id == expected.id }
+                    .containsExactly(User(2, "Bob", 40))
+                that(mapOf("pear" to 3)).containsExactly(mapOf("pear" to 2))
+            }
+        }.let { e ->
+            assertThat(e.reports.size).isEqualTo(2)
+            e.assertSubstrings(
+                DetailsFor.MISMATCH, "expected User(id=2, name=Bob, age=40)",
+                DetailsFor.MISMATCH, "expected \"pear\" to 2",
+            )
+        }
     }
 }

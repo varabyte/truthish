@@ -149,6 +149,12 @@ class ArrayAsserts {
             assertThrows<AssertionError> {
                 assertThat(arrayOf("a", "b", "c")).containsExactly("c").inOrder()
             }.assertSubstrings(Summaries.EXPECTED_COLLECTION_CONTAINS_EXACTLY)
+
+            assertThrows<AssertionError> {
+                assertThat(arrayOf("apple", "banana"))
+                    .pairingMismatchesBy { it.first() }
+                    .containsExactly("apple", "blueberry")
+            }.assertSubstrings(DetailsFor.MISMATCH, "expected \"blueberry\"", "but was  \"banana\"")
         }
     }
 
