@@ -107,7 +107,7 @@ fun assertThat(actual: DoubleArray) = AssertionEntryPoint.that(actual)
 fun assertAll(summary: String? = null, block: AssertAllScope.() -> Unit) {
     val assertAllScope = AssertAllScope(summary)
     assertAllScope.block()
-    assertAllScope.deferredStrategy.handleNow()
+    assertAllScope.strategy.handleNow()
 }
 
 /**
@@ -117,10 +117,10 @@ fun assertAll(summary: String? = null, block: AssertAllScope.() -> Unit) {
  * their report will be deferred until the block ends (instead of throwing right away).
  */
 class AssertAllScope internal constructor(summary: String?) : AssertionEntryPoint {
-    internal val deferredStrategy = DeferredStrategy(summary)
+    internal val strategy = AssertAllStrategy(summary)
 
     override fun <S : Reportable> prepare(subject: S): S {
-        subject.strategy = deferredStrategy
+        subject.strategy = strategy
         return subject
     }
 
@@ -130,7 +130,7 @@ class AssertAllScope internal constructor(summary: String?) : AssertionEntryPoin
      *
      * @see assertWithMessage
      */
-    fun withMessage(message: String) = MessageEntryPoint(message, deferredStrategy)
+    fun withMessage(message: String) = MessageEntryPoint(message, strategy)
 }
 
 /**

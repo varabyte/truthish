@@ -1,3 +1,3 @@
-package com.varabyte.truthish.failure
+package com.varabyte.truthish
 
 internal actual val assertAllCall = "com.varabyte.truthish.TruthKt.assertAll("

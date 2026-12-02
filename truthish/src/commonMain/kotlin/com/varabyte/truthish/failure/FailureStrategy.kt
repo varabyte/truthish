@@ -1,10 +1,6 @@
 package com.varabyte.truthish.failure
 
 import com.varabyte.truthish.assertAll
-import com.varabyte.truthish.util.stacktrace.StackTrace
-
-/** How the stack trace frame of a call to `assertAll` starts on the current platform. */
-internal expect val assertAllCall: String
 
 /**
  * A strategy for how an assertion failure should be handled.
@@ -23,32 +19,6 @@ interface FailureStrategy {
 class AssertionStrategy : FailureStrategy {
     override fun handle(report: Report) {
         throw report.toAssertionError()
-    }
-}
-
-/**
- * A strategy that collects reports and defers them from asserting until we request it.
- *
- * This is useful for cases where multiple assertions are being made in a group, and you want to collect all the
- * failures at the same time, instead of dying on the first one you run into.
- */
-class DeferredStrategy(private val summary: String? = null) : FailureStrategy {
-    private val reports = mutableListOf<Report>()
-
-    override fun handle(report: Report) {
-        reports.add(report)
-        // The frame `assertAll` invoked is the line in its block that led here. Finding it by `assertAll`, instead of
-        // by skipping Truthish's own frames, keeps it right when the failure happens inside a user's own assertion.
-        StackTrace.parse(Throwable().stackTraceToString().lines())
-            ?.findFrameCalledBy(assertAllCall)
-            ?.let { blockFrame -> report.details.add(DetailsFor.AT to AnyStringifier(blockFrame)) }
-    }
-
-    /** Throws an error listing every report collected so far, if there are any. */
-    fun handleNow() {
-        if (reports.isNotEmpty()) {
-            throw MultipleReportsError(reports, summary)
-        }
     }
 }
 
