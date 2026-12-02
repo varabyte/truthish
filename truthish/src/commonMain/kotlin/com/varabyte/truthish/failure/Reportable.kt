@@ -17,14 +17,17 @@ internal fun Details.addMessage(message: String) {
  * Base class for any object that may want to send a failure report.
  */
 abstract class Reportable {
+    /** Handles each failure report, by default by throwing an [AssertionError]. */
     var strategy: FailureStrategy = AssertionStrategy()
+    /** A message that describes the assertion, shown first if set. */
     var message: String? = null
+    /** A name for the value being checked, e.g. "Age of Alice", shown only if set. */
     var name: String? = null
-    /** Context about where this value comes from. */
+    /** Context about where this value comes from, shown only if set. */
     var valueOf: String? = null
 
     /**
-     * Handle a [Report] using this current reportable instance's strategy and other values.
+     * Modifies [report] with this reportable's values before handing it off to [strategy] to handle.
      */
     fun report(report: Report) {
         // Note: The following lines are in reverse order, since each add to the 0th element

@@ -6,7 +6,7 @@ import com.varabyte.truthish.failure.Details
 import com.varabyte.truthish.failure.DetailsFor
 
 /**
- * Assertions about a collection whose elements are compared with expected ones using a [Correspondence].
+ * A collection under test, whose elements are compared with expected ones using a [Correspondence].
  *
  * This class is extended with the checks shared by every kind of collection, e.g. `contains` or `containsExactly`.
  *

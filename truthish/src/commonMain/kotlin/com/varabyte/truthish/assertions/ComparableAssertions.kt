@@ -7,42 +7,66 @@ import com.varabyte.truthish.failure.Summaries
 import com.varabyte.truthish.failure.ValueStringifier
 import com.varabyte.truthish.subjects.Subject
 
+/**
+ * Asserts that the value is greater than [target].
+ */
 fun <T : Comparable<T>> Subject<T>.isGreaterThan(target: T) {
     if (actual <= target) {
         report(Report(Summaries.EXPECTED_COMPARISON, DetailsFor.expectedActual("greater than", target, actual)))
     }
 }
 
+/**
+ * Asserts that the value is greater than or equal to [target].
+ */
 fun <T : Comparable<T>> Subject<T>.isAtLeast(target: T) {
     if (actual < target) {
         report(Report(Summaries.EXPECTED_COMPARISON, DetailsFor.expectedActual("at least", target, actual)))
     }
 }
 
+/**
+ * Asserts that the value is less than or equal to [target].
+ */
 fun <T : Comparable<T>> Subject<T>.isAtMost(target: T) {
     if (actual > target) {
         report(Report(Summaries.EXPECTED_COMPARISON, DetailsFor.expectedActual("at most", target, actual)))
     }
 }
 
+/**
+ * Asserts that the value is greater than or equal to [target].
+ */
 @Deprecated("Renamed to isAtLeast", ReplaceWith("isAtLeast(target)"))
 fun <T : Comparable<T>> Subject<T>.isGreaterThanEqual(target: T) = isAtLeast(target)
 
+/**
+ * Asserts that the value is less than or equal to [target].
+ */
 @Deprecated("Renamed to isAtMost", ReplaceWith("isAtMost(target)"))
 fun <T : Comparable<T>> Subject<T>.isLessThanEqual(target: T) = isAtMost(target)
 
+/**
+ * Asserts that the value is less than [target].
+ */
 fun <T : Comparable<T>> Subject<T>.isLessThan(target: T) {
     if (actual >= target) {
         report(Report(Summaries.EXPECTED_COMPARISON, DetailsFor.expectedActual("less than", target, actual)))
     }
 }
 
+/**
+ * Asserts that the value is within [range] (inclusive).
+ */
 fun <T : Comparable<T>> Subject<T>.isIn(range: ClosedRange<T>) {
     if (actual !in range) {
         report(Report(Summaries.EXPECTED_IN_RANGE, DetailsFor.expectedActual("in", range.toBoundsString(), actual)))
     }
 }
 
+/**
+ * Asserts that the value isn't in [range] (inclusive).
+ */
 fun <T : Comparable<T>> Subject<T>.isNotIn(range: ClosedRange<T>) {
     if (actual in range) {
         report(

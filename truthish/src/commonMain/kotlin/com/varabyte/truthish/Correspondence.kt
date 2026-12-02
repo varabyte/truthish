@@ -41,6 +41,7 @@ class Correspondence<in A, in E>(
     val description: String,
     private val predicate: (actual: A, expected: E) -> Boolean,
 ) {
+    /** Ready-made correspondences for common comparisons. */
     companion object {
         /** Each actual string contains the expected string. */
         val contains = Correspondence<CharSequence, CharSequence>("contains") { actual, expected ->
@@ -110,5 +111,6 @@ class Correspondence<in A, in E>(
             Correspondence<A, E>(description) { actual, expected -> transform(actual) == expected }
     }
 
+    /** Returns whether [actual] corresponds to [expected]. */
     fun compare(actual: A, expected: E): Boolean = predicate(actual, expected)
 }

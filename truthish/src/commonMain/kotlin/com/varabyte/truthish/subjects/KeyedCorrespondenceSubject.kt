@@ -3,7 +3,7 @@ package com.varabyte.truthish.subjects
 import com.varabyte.truthish.Correspondence
 
 /**
- * Assertions about a [KeyedSubject]'s entries, e.g. a map's, whose values are compared using a [Correspondence] (while
+ * The entries of a [KeyedSubject] under test, e.g. a map's, whose values are compared using a [Correspondence] (while
  * their keys are still compared with direct equality).
  *
  * Like [KeyedSubject], mismatched entries are paired by key by default.

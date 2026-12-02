@@ -15,7 +15,9 @@ import com.varabyte.truthish.util.truncate.Anchor
 import com.varabyte.truthish.util.truncate.Truncation
 
 /**
- * Like [Subject.isEqualTo], except two strings that span multiple lines are shown as a line-by-line diff.
+ * Asserts that the string equals [expected].
+ *
+ * If either of the strings spans multiple lines, a failure shows them as a line-by-line diff.
  *
  * @param ignoreCase If true, characters that differ only in case are considered equal.
  */
@@ -31,7 +33,7 @@ fun Subject<String>.isEqualTo(expected: CharSequence?, ignoreCase: Boolean = fal
 }
 
 /**
- * Like [Subject.isNotEqualTo], with an option to ignore case.
+ * Asserts that the string doesn't equal [expected].
  *
  * @param ignoreCase If true, characters that differ only in case are considered equal.
  */
@@ -46,30 +48,45 @@ fun Subject<String>.isNotEqualTo(expected: CharSequence?, ignoreCase: Boolean = 
     report(Report(Summaries.EXPECTED_NOT_EQUAL, details))
 }
 
+/**
+ * Asserts that the string has no characters.
+ */
 fun Subject<String>.isEmpty() {
     if (actual.isNotEmpty()) {
         report(Report(Summaries.EXPECTED_EMPTY, DetailsFor.actual(actual)))
     }
 }
 
+/**
+ * Asserts that the string has at least one character.
+ */
 fun Subject<String>.isNotEmpty() {
     if (actual.isEmpty()) {
         report(Report(Summaries.EXPECTED_NOT_EMPTY))
     }
 }
 
+/**
+ * Asserts that the string is empty or has only whitespace characters.
+ */
 fun Subject<String>.isBlank() {
     if (actual.isNotBlank()) {
         report(Report(Summaries.EXPECTED_BLANK, DetailsFor.actual(actual)))
     }
 }
 
+/**
+ * Asserts that the string has at least one character that isn't whitespace.
+ */
 fun Subject<String>.isNotBlank() {
     if (actual.isBlank()) {
         report(Report(Summaries.EXPECTED_NOT_BLANK, DetailsFor.actual(actual)))
     }
 }
 
+/**
+ * Asserts that the string has exactly [expectedLength] characters.
+ */
 fun Subject<String>.hasLength(expectedLength: Int) {
     if (actual.length != expectedLength) {
         report(
@@ -83,7 +100,11 @@ fun Subject<String>.hasLength(expectedLength: Int) {
     }
 }
 
-/** @param ignoreCase If true, characters that differ only in case are considered equal. */
+/**
+ * Asserts that the string starts with [expected].
+ *
+ * @param ignoreCase If true, characters that differ only in case are considered equal.
+ */
 fun Subject<String>.startsWith(expected: CharSequence, ignoreCase: Boolean = false) {
     if (!actual.startsWith(expected, ignoreCase)) {
         // The strings can differ anywhere in a long prefix, so show both around where they do
@@ -104,7 +125,11 @@ fun Subject<String>.startsWith(expected: CharSequence, ignoreCase: Boolean = fal
     }
 }
 
-/** @param ignoreCase If true, characters that differ only in case are considered equal. */
+/**
+ * Asserts that the string doesn't start with [expected].
+ *
+ * @param ignoreCase If true, characters that differ only in case are considered equal.
+ */
 fun Subject<String>.doesNotStartWith(expected: CharSequence, ignoreCase: Boolean = false) {
     if (actual.startsWith(expected, ignoreCase)) {
         report(
@@ -122,7 +147,11 @@ fun Subject<String>.doesNotStartWith(expected: CharSequence, ignoreCase: Boolean
     }
 }
 
-/** @param ignoreCase If true, characters that differ only in case are considered equal. */
+/**
+ * Asserts that the string ends with [expected].
+ *
+ * @param ignoreCase If true, characters that differ only in case are considered equal.
+ */
 fun Subject<String>.endsWith(expected: CharSequence, ignoreCase: Boolean = false) {
     if (!actual.endsWith(expected, ignoreCase)) {
         // The strings can differ anywhere in a long suffix, so show both around where they do: the last character
@@ -145,7 +174,11 @@ fun Subject<String>.endsWith(expected: CharSequence, ignoreCase: Boolean = false
     }
 }
 
-/** @param ignoreCase If true, characters that differ only in case are considered equal. */
+/**
+ * Asserts that the string doesn't end with [expected].
+ *
+ * @param ignoreCase If true, characters that differ only in case are considered equal.
+ */
 fun Subject<String>.doesNotEndWith(expected: CharSequence, ignoreCase: Boolean = false) {
     if (actual.endsWith(expected, ignoreCase)) {
         report(
@@ -163,6 +196,11 @@ fun Subject<String>.doesNotEndWith(expected: CharSequence, ignoreCase: Boolean =
     }
 }
 
+/**
+ * Asserts that the whole string matches [regex].
+ *
+ * To check for a match anywhere in the string, use [containsMatch] instead.
+ */
 fun Subject<String>.matches(regex: Regex) {
     if (!regex.matches(actual)) {
         report(
@@ -178,10 +216,20 @@ fun Subject<String>.matches(regex: Regex) {
     }
 }
 
+/**
+ * Asserts that the whole string matches the regular expression [regex].
+ *
+ * To check for a match anywhere in the string, use [containsMatch] instead.
+ */
 fun Subject<String>.matches(regex: String) {
     matches(Regex(regex))
 }
 
+/**
+ * Asserts that the whole string doesn't match [regex], though part of it still may.
+ *
+ * To check that no part of the string matches, use [doesNotContainMatch] instead.
+ */
 fun Subject<String>.doesNotMatch(regex: Regex) {
     if (regex.matches(actual)) {
         report(
@@ -197,11 +245,20 @@ fun Subject<String>.doesNotMatch(regex: Regex) {
     }
 }
 
+/**
+ * Asserts that the whole string doesn't match the regular expression [regex], though part of it still may.
+ *
+ * To check that no part of the string matches, use [doesNotContainMatch] instead.
+ */
 fun Subject<String>.doesNotMatch(regex: String) {
     doesNotMatch(Regex(regex))
 }
 
-/** @param ignoreCase If true, characters that differ only in case are considered equal. */
+/**
+ * Asserts that the string contains [expected].
+ *
+ * @param ignoreCase If true, characters that differ only in case are considered equal.
+ */
 fun Subject<String>.contains(expected: CharSequence, ignoreCase: Boolean = false) {
     if (!actual.contains(expected, ignoreCase)) {
         report(
@@ -217,6 +274,11 @@ fun Subject<String>.contains(expected: CharSequence, ignoreCase: Boolean = false
     }
 }
 
+/**
+ * Asserts that some part of the string matches [regex].
+ *
+ * To check that the whole string matches, use [matches] instead.
+ */
 fun Subject<String>.containsMatch(regex: Regex) {
     if (!actual.contains(regex)) {
         report(
@@ -232,11 +294,20 @@ fun Subject<String>.containsMatch(regex: Regex) {
     }
 }
 
+/**
+ * Asserts that some part of the string matches the regular expression [regex].
+ *
+ * To check that the whole string matches, use [matches] instead.
+ */
 fun Subject<String>.containsMatch(regex: String) {
     containsMatch(Regex(regex))
 }
 
-/** @param ignoreCase If true, characters that differ only in case are considered equal. */
+/**
+ * Asserts that the string doesn't contain [expected].
+ *
+ * @param ignoreCase If true, characters that differ only in case are considered equal.
+ */
 fun Subject<String>.doesNotContain(expected: CharSequence, ignoreCase: Boolean = false) {
     val foundIndex = actual.indexOf(expected.toString(), ignoreCase = ignoreCase)
     if (foundIndex >= 0) {
@@ -254,6 +325,9 @@ fun Subject<String>.doesNotContain(expected: CharSequence, ignoreCase: Boolean =
     }
 }
 
+/**
+ * Asserts that no part of the string matches [regex].
+ */
 fun Subject<String>.doesNotContainMatch(regex: Regex) {
     val match = regex.find(actual)
     if (match != null) {
@@ -271,6 +345,9 @@ fun Subject<String>.doesNotContainMatch(regex: Regex) {
     }
 }
 
+/**
+ * Asserts that no part of the string matches the regular expression [regex].
+ */
 fun Subject<String>.doesNotContainMatch(regex: String) {
     doesNotContainMatch(Regex(regex))
 }

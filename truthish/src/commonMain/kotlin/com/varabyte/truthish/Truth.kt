@@ -1,25 +1,75 @@
 package com.varabyte.truthish
 
 import com.varabyte.truthish.failure.*
-import com.varabyte.truthish.subjects.*
 
+/**
+ * Starts an assertion chain about the value [actual].
+ */
 fun <T> assertThat(actual: T) = AssertionEntryPoint.that(actual)
+
+/**
+ * Starts an assertion chain about the iterable [actual].
+ */
 fun <T> assertThat(actual: Iterable<T>) = AssertionEntryPoint.that(actual)
+
+/**
+ * Starts an assertion chain about the map [actual].
+ */
 fun <K, V> assertThat(actual: Map<K, V>) = AssertionEntryPoint.that(actual)
+
+/**
+ * Starts an assertion chain about the sequence [actual].
+ */
 fun <T> assertThat(actual: Sequence<T>) = AssertionEntryPoint.that(actual)
+
+/**
+ * Starts an assertion chain about the array [actual].
+ */
 fun <T> assertThat(actual: Array<T>) = AssertionEntryPoint.that(actual)
+
+/**
+ * Starts an assertion chain about the array [actual].
+ */
 fun assertThat(actual: BooleanArray) = AssertionEntryPoint.that(actual)
+
+/**
+ * Starts an assertion chain about the array [actual].
+ */
 fun assertThat(actual: ByteArray) = AssertionEntryPoint.that(actual)
+
+/**
+ * Starts an assertion chain about the array [actual].
+ */
 fun assertThat(actual: CharArray) = AssertionEntryPoint.that(actual)
+
+/**
+ * Starts an assertion chain about the array [actual].
+ */
 fun assertThat(actual: ShortArray) = AssertionEntryPoint.that(actual)
+
+/**
+ * Starts an assertion chain about the array [actual].
+ */
 fun assertThat(actual: IntArray) = AssertionEntryPoint.that(actual)
+
+/**
+ * Starts an assertion chain about the array [actual].
+ */
 fun assertThat(actual: LongArray) = AssertionEntryPoint.that(actual)
+
+/**
+ * Starts an assertion chain about the array [actual].
+ */
 fun assertThat(actual: FloatArray) = AssertionEntryPoint.that(actual)
+
+/**
+ * Starts an assertion chain about the array [actual].
+ */
 fun assertThat(actual: DoubleArray) = AssertionEntryPoint.that(actual)
 // Keep in sync with AssertionEntryPoint.kt. Validated by EntryPointsKeptInSyncTest.
 
 /**
- * Create a block of grouped assertions.
+ * Creates a block of grouped assertions.
  *
  * Within an `assertAll` block, all assertions are run, and if any fail, all failures are deferred to the end of the
  * block and reported all at once.
@@ -28,8 +78,8 @@ fun assertThat(actual: DoubleArray) = AssertionEntryPoint.that(actual)
  * ```
  * val person = personDatabase.query(id = 123)
  * assertAll {
- *   that(person.name).isEqualTo("Alice")
- *   that(person.age).isEqualTo(30)
+ *   that(person.name).isEqualTo("Bob")
+ *   that(person.age).isEqualTo(45)
  *   that(person.id).isEqualTo(123)
  * }
  * ```
@@ -44,14 +94,14 @@ fun assertThat(actual: DoubleArray) = AssertionEntryPoint.that(actual)
  *
  * Expected: "Bob"
  * But was : "Alice"
- * At      : "org.example.DatabaseTest$queryPerson$1.invoke(DatabaseTest.kt:47)"
+ * At      : org.example.DatabaseTest.queryPerson$lambda$0(DatabaseTest.kt:47)
  *
  * Failure 2:
  * Two objects were not equal
  *
  * Expected: 45
  * But was : 30
- * At      : "org.example.DatabaseTest$queryPerson$1.invoke(DatabaseTest.kt:48)"
+ * At      : org.example.DatabaseTest.queryPerson$lambda$0(DatabaseTest.kt:48)
  * ```
  */
 fun assertAll(summary: String? = null, block: AssertAllScope.() -> Unit) {
@@ -59,6 +109,13 @@ fun assertAll(summary: String? = null, block: AssertAllScope.() -> Unit) {
     assertAllScope.block()
     assertAllScope.deferredStrategy.handleNow()
 }
+
+/**
+ * The receiver of an [assertAll] block.
+ *
+ * You can start multiple assertion chains within it, e.g. using `that(...)`, and if any of them trigger a failure,
+ * their report will be deferred until the block ends (instead of throwing right away).
+ */
 class AssertAllScope(summary: String?) : AssertionEntryPoint {
     internal val deferredStrategy = DeferredStrategy(summary)
 
@@ -67,11 +124,17 @@ class AssertAllScope(summary: String?) : AssertionEntryPoint {
         return subject
     }
 
+    /**
+     * Create an assertion chain that includes [message] in its failure reports, e.g.
+     * `withMessage("IDs should match").that(item1.id).isEqualTo(item2.id)`.
+     *
+     * @see assertWithMessage
+     */
     fun withMessage(message: String) = MessageEntryPoint(message, deferredStrategy)
 }
 
 /**
- * Create an assertion with a message that describes it, which can be useful for providing more context to a failure.
+ * Creates an assertion with a message that describes it, which can be useful for providing more context to a failure.
  *
  * For example:
  *
@@ -103,6 +166,11 @@ class AssertAllScope(summary: String?) : AssertionEntryPoint {
  * using `assertWithMessage` over `withMessage` for this reason.
  */
 fun assertWithMessage(message: String) = MessageEntryPoint(message)
+
+/**
+ * An entry point whose assertion chains include a message in their failure reports, as returned by
+ * [assertWithMessage].
+ */
 class MessageEntryPoint(
     private val message: String,
     private val strategyOverride: FailureStrategy? = null,
@@ -115,12 +183,10 @@ class MessageEntryPoint(
 }
 
 /**
- * Helpful utility function for verifying that a block throws an expected exception type.
- * This method also returns the exception, so further asserts can be made against it if desired.
+ * Asserts that [block] throws an exception of type [T], and returns it so further assertions can be made against it.
  *
- * Unfortunately, there is no way to override the failure strategy for this assert, since
- * for usability we need to guarantee that we'll either return a valid exception or abort via a
- * different exception, so we throw [AssertionError] directly.
+ * A failure always throws an [AssertionError] right away, even inside [assertAll], since there's no exception to
+ * return.
  *
  * @param message If set, include a custom message in the final assertion.
  */

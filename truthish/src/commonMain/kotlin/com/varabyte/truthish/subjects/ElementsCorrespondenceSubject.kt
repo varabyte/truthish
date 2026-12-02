@@ -3,7 +3,7 @@ package com.varabyte.truthish.subjects
 import com.varabyte.truthish.Correspondence
 
 /**
- * Assertions about an [ElementsSubject]'s elements, e.g. an iterable's, compared using a [Correspondence].
+ * The elements of an [ElementsSubject] under test, e.g. an iterable's, compared using a [Correspondence].
  *
  * @param C The type of the container the elements came from, so extensions can apply to one kind of container only.
  */

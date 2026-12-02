@@ -83,6 +83,9 @@ fun <C, K, V, E> KeyedCorrespondenceSubject<C, K, V, E>.explainingMismatchesWith
 ): PairedSubject<C, Pair<K, V>, Pair<K, E>> =
     PairedSubject(asserter.withExplainer { actual, expected -> explainer(actual.second, expected.second) })
 
+/**
+ * Asserts that [key] is one of the collection's keys.
+ */
 fun <K, V> KeyedSubject<*, K, V>.containsKey(key: K) {
     if (key !in keys) {
         report(
@@ -94,6 +97,9 @@ fun <K, V> KeyedSubject<*, K, V>.containsKey(key: K) {
     }
 }
 
+/**
+ * Asserts that [value] is one of the collection's values.
+ */
 fun <K, V> KeyedSubject<*, K, V>.containsValue(value: V) {
     if (value !in values) {
         report(
@@ -109,6 +115,9 @@ fun <K, V> KeyedSubject<*, K, V>.containsValue(value: V) {
     }
 }
 
+/**
+ * Asserts that [key] isn't one of the collection's keys.
+ */
 fun <K, V> KeyedSubject<*, K, V>.doesNotContainKey(key: K) {
     if (key in keys) {
         val foundAtContext = StringifierContext(Truncation.Anchored(Anchor.CenteredOn(keys.indexOf(key))))
@@ -126,6 +135,9 @@ fun <K, V> KeyedSubject<*, K, V>.doesNotContainKey(key: K) {
     }
 }
 
+/**
+ * Asserts that [value] isn't one of the collection's values.
+ */
 fun <K, V> KeyedSubject<*, K, V>.doesNotContainValue(value: V) {
     if (value in values) {
         val foundAtContext = StringifierContext(
@@ -146,9 +158,10 @@ fun <K, V> KeyedSubject<*, K, V>.doesNotContainValue(value: V) {
 }
 
 /**
- * Like `contains(key to value)`, except a report centers on [key] if it's present, so its actual value is shown.
+ * Asserts that [key] is mapped to [value].
  *
- * In other words, this method should be preferred over a raw `contains`.
+ * Prefer this over `contains(key to value)`, because it can generate a more informative report if [key] is present with
+ * a different value.
  */
 fun <K, V> KeyedSubject<*, K, V>.containsEntry(key: K, value: V) {
     val entries = actualSnapshot.list
@@ -167,4 +180,7 @@ fun <K, V> KeyedSubject<*, K, V>.containsEntry(key: K, value: V) {
     )
 }
 
+/**
+ * Asserts that [key] isn't mapped to [value] (though it may be mapped to another value).
+ */
 fun <K, V> KeyedSubject<*, K, V>.doesNotContainEntry(key: K, value: V) = doesNotContain(key to value)

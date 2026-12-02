@@ -6,30 +6,18 @@ import com.varabyte.truthish.util.diff.LineDiff
 import com.varabyte.truthish.util.truncate.Truncation
 
 /**
- * Create a report which consists of a single summary line and an optional list of details.
+ * A failure report, made of a one-line summary and an optional list of details.
  *
- * The report's [toString] is overloaded so it can be used directly in [println] calls.
- *
- * Use a [FailureStrategy] to handle a report.
- *
- * A sample report's output might look something like
+ * Its [toString] renders the whole report, e.g.
  *
  * ```
- Two values did not equal each other
+ * Two objects were not equal
  *
  * Expected: 25
  * But was : 24
  * ```
  *
- * or
- *
- * ```
- * A collection was missing at least one item
- *
- * Missing : [ GREEN ]
- * Expected: [ RED, GREEN, BLUE ]
- * But was : [ RED, BLUE ]
- * ```
+ * Use a [FailureStrategy] to [handle][FailureStrategy.handle] a report.
  *
  * @param summary A one-line summary of this report. This should be a generic, re-usable message,
  * and any specific details for this particular report should be specified in the [details] parameter.
@@ -38,6 +26,7 @@ import com.varabyte.truthish.util.truncate.Truncation
  */
 class Report(private val summary: String, details: Details? = null) {
     internal val details = details ?: Details()
+    /** Renders this report. */
     override fun toString(): String {
         val builder = StringBuilder(summary)
         val detailItems = details.items
@@ -291,12 +280,13 @@ internal fun String.withHangingIndent(marker: String): String {
 
 private fun Details.context(label: String) = contexts[label] ?: StringifierContext.Default
 
+/** Returns the value of the first row labeled [key], or `null` if there's none. */
 fun Details.find(key: String): Any? {
     return items.find { it.first == key }?.second
 }
 
 /**
- * Helpful utility methods providing detail lists for common scenarios.
+ * Labels for the rows of failure reports, and functions that build [Details] for common cases.
  */
 object DetailsFor {
     const val MESSAGE = "Message"

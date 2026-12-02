@@ -7,24 +7,36 @@ import com.varabyte.truthish.subjects.Subject
 import com.varabyte.truthish.subjects.toCenteredOnContext
 import kotlin.reflect.KClass
 
+/**
+ * Asserts that the value equals [expected], using `==`.
+ */
 fun <T> Subject<T>.isEqualTo(expected: T?) {
     if (actual != expected) {
         report(Report(Summaries.EXPECTED_EQUAL, DetailsFor.expectedActual(expected, actual)))
     }
 }
 
+/**
+ * Asserts that the value doesn't equal [expected], using `!=`.
+ */
 fun <T> Subject<T>.isNotEqualTo(expected: T?) {
     if (actual == expected) {
         report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actual)))
     }
 }
 
+/**
+ * Asserts that the value is the same instance as [expected], using `===`.
+ */
 fun <T> Subject<T>.isSameAs(expected: T?) {
     if (actual !== expected) {
         report(Report(Summaries.EXPECTED_SAME, DetailsFor.expectedActual(expected, actual)))
     }
 }
 
+/**
+ * Asserts that the value isn't the same instance as [expected], using `!==`.
+ */
 fun <T> Subject<T>.isNotSameAs(expected: T?) {
     if (actual === expected) {
         report(Report(Summaries.EXPECTED_NOT_SAME, DetailsFor.actual(actual)))
@@ -32,7 +44,7 @@ fun <T> Subject<T>.isNotSameAs(expected: T?) {
 }
 
 /**
- * Checks that the value equals at least one of the given values.
+ * Asserts that the value equals at least one of the given values.
  *
  * At least two values are required, since one value is just [isEqualTo]. This also stops a collection from being
  * passed in by mistake, which would be compared as a single value.
@@ -48,7 +60,7 @@ fun <T> Subject<T>.isAnyOf(first: T?, second: T?, vararg rest: T?) {
 }
 
 /**
- * Checks that the value equals none of the given values.
+ * Asserts that the value equals none of the given values.
  *
  * At least two values are required, since one value is just [isNotEqualTo]. This also stops a collection from being
  * passed in by mistake, which would be compared as a single value (and so would always pass).
@@ -72,6 +84,11 @@ fun <T> Subject<T>.isNoneOf(first: T?, second: T?, vararg rest: T?) {
     )
 }
 
+/**
+ * Asserts that the value is an instance of [expected], like Kotlin's `is` check.
+ *
+ * In other words, the value's class must be [expected] or a subtype of it.
+ */
 fun Subject<*>.isInstanceOf(expected: KClass<*>) {
     if (!expected.isInstance(actual)) {
         val kClass = actual?.let { it::class }
@@ -79,6 +96,11 @@ fun Subject<*>.isInstanceOf(expected: KClass<*>) {
     }
 }
 
+/**
+ * Asserts that the value isn't an instance of [expected], like Kotlin's `!is` check.
+ *
+ * In other words, the value's class must not be [expected] or a subtype of it.
+ */
 fun Subject<*>.isNotInstanceOf(expected: KClass<*>) {
     if (expected.isInstance(actual)) {
         val kClass = actual!!::class
@@ -86,13 +108,22 @@ fun Subject<*>.isNotInstanceOf(expected: KClass<*>) {
     }
 }
 
+/**
+ * Asserts that the value is an instance of [T], like Kotlin's `is` check.
+ *
+ * In other words, the value's class must be [T] or a subtype of it.
+ */
 inline fun <reified T : Any> Subject<*>.isInstanceOf() = isInstanceOf(T::class)
+
+/**
+ * Asserts that the value isn't an instance of [T], like Kotlin's `!is` check.
+ *
+ * In other words, the value's class must not be [T] or a subtype of it.
+ */
 inline fun <reified T : Any> Subject<*>.isNotInstanceOf() = isNotInstanceOf(T::class)
 
 /**
- * Verify that this subject's value is actually null.
- *
- * Only available for a subject whose type is nullable.
+ * Asserts that the value is `null`.
  */
 fun <T : Any> Subject<T?>.isNull() {
     if (actual != null) {
@@ -101,10 +132,7 @@ fun <T : Any> Subject<T?>.isNull() {
 }
 
 /**
- * Verify that this subject's value is not null.
- *
- * Note that the more idiomatic way to do this is by using Kotlin's !! operator, but this method is still provided for
- * completion / readability.
+ * Asserts that the value isn't `null`.
  */
 fun <T : Any> Subject<T?>.isNotNull() {
     if (actual == null) {

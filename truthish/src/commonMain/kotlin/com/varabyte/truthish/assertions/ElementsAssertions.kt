@@ -14,6 +14,9 @@ import com.varabyte.truthish.subjects.toCenteredOnContext
 import com.varabyte.truthish.util.truncate.Anchor
 import com.varabyte.truthish.util.truncate.Truncation
 
+/**
+ * Asserts that no two elements of the collection are equal.
+ */
 fun <T> ElementsSubject<*, T>.hasNoDuplicates() {
     val duplicates = actualSnapshot.list.groupingBy { it }.eachCount().filter { it.value > 1 }
     if (duplicates.isNotEmpty()) {
@@ -39,9 +42,10 @@ fun <T> ElementsSubject<*, T>.hasNoDuplicates() {
 }
 
 /**
- * Checks that each element is less than or equal to the next one, according to [comparator].
+ * Asserts that each element is less than or equal to the next one, according to [comparator].
  *
- * For elements that are [Comparable], see also the overload that takes no comparator.
+ * If the collection's elements are already [Comparable], it may be simpler to use the overload that takes no
+ * comparator.
  *
  * @param strict If true, each element must be strictly less than the next one, so equal neighbors fail. In other
  *   words, a strictly ordered collection has no duplicates.
@@ -65,7 +69,7 @@ fun <T> ElementsSubject<*, T>.isInOrder(comparator: Comparator<in T>, strict: Bo
 }
 
 /**
- * Checks that each element is less than or equal to the next one.
+ * Asserts that each element is less than or equal to the next one.
  *
  * @param strict If true, each element must be strictly less than the next one, so equal neighbors fail. In other
  *   words, a strictly ordered collection has no duplicates.

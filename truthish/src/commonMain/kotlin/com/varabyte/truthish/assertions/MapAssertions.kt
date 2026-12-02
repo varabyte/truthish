@@ -1,15 +1,21 @@
 package com.varabyte.truthish.assertions
 
+import com.varabyte.truthish.Correspondence
 import com.varabyte.truthish.failure.DetailsFor
 import com.varabyte.truthish.failure.Report
 import com.varabyte.truthish.failure.Summaries
+import com.varabyte.truthish.subjects.ConsecutiveOrderedAsserter
 import com.varabyte.truthish.subjects.KeyedCorrespondenceSubject
 import com.varabyte.truthish.subjects.KeepStartContext
 import com.varabyte.truthish.subjects.MapSubject
+import com.varabyte.truthish.subjects.OrderedAsserter
 import com.varabyte.truthish.subjects.PairedSubject
 import com.varabyte.truthish.subjects.toCenteredOnContext
 import com.varabyte.truthish.subjects.toKeyValuePairs
 
+/**
+ * Asserts that the map equals [expected], using `==` (so the order of their entries doesn't matter).
+ */
 fun <K, V> MapSubject<K, V>.isEqualTo(expected: Map<K, V>) {
     if (actual != expected) {
         val expectedEntries = expected.toList()
@@ -49,27 +55,94 @@ fun <K, V> MapSubject<K, V>.isEqualTo(expected: Map<K, V>) {
     }
 }
 
+/**
+ * Asserts that the map doesn't equal [expected], using `!=` (so the order of their entries doesn't matter).
+ */
 fun <K, V> MapSubject<K, V>.isNotEqualTo(expected: Map<K, V>) {
     if (actual == expected) {
         report(Report(Summaries.EXPECTED_NOT_EQUAL, DetailsFor.actual(actual)))
     }
 }
 
+/**
+ * Asserts that the map contains at least one of the entries in [other].
+ */
 fun <K, V> MapSubject<K, V>.containsAnyIn(other: Map<K, V>) = containsAnyIn(other.toKeyValuePairs())
+
+/**
+ * Asserts that the map contains every entry in [other], and possibly others too.
+ *
+ * If the map keeps its entries in order (as `mapOf` does), you can also check that they appear in the same order by
+ * calling [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
+ */
 fun <K, V> MapSubject<K, V>.containsAllIn(other: Map<K, V>) = containsAllIn(other.toKeyValuePairs())
+
+/**
+ * Asserts that the map contains none of the entries in [other].
+ */
 fun <K, V> MapSubject<K, V>.containsNoneIn(other: Map<K, V>) = containsNoneIn(other.toKeyValuePairs())
+
+/**
+ * Asserts that the map contains every entry in [other] and nothing else.
+ *
+ * If the map keeps its entries in order (as `mapOf` does), you can also check that they appear in the same order by
+ * calling [inOrder][OrderedAsserter.inOrder] on the result.
+ */
 fun <K, V> MapSubject<K, V>.containsExactly(other: Map<K, V>) = containsExactly(other.toKeyValuePairs())
 
+/**
+ * Asserts that at least one key in [other] is in the map, with a value that corresponds to its value in [other].
+ *
+ * @see Correspondence
+ */
 fun <K, V, E> KeyedCorrespondenceSubject<Map<K, V>, K, V, E>.containsAnyIn(other: Map<K, E>) =
     containsAnyIn(other.toKeyValuePairs())
+
+/**
+ * Asserts that every key in [other] is in the map, with a value that corresponds to its value in [other]. The map may
+ * contain other entries too.
+ *
+ * If the map keeps its entries in order (as `mapOf` does), you can also check that they appear in the same order by
+ * calling [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
+ *
+ * @see Correspondence
+ */
 fun <K, V, E> KeyedCorrespondenceSubject<Map<K, V>, K, V, E>.containsAllIn(other: Map<K, E>) =
     containsAllIn(other.toKeyValuePairs())
+
+/**
+ * Asserts that no key in [other] is in the map with a value that corresponds to its value in [other].
+ *
+ * @see Correspondence
+ */
 fun <K, V, E> KeyedCorrespondenceSubject<Map<K, V>, K, V, E>.containsNoneIn(other: Map<K, E>) =
     containsNoneIn(other.toKeyValuePairs())
+
+/**
+ * Asserts that the map has exactly the keys in [other], each with a value that corresponds to its value in [other].
+ *
+ * If the map keeps its entries in order (as `mapOf` does), you can also check that they appear in the same order by
+ * calling [inOrder][OrderedAsserter.inOrder] on the result.
+ *
+ * @see Correspondence
+ */
 fun <K, V, E> KeyedCorrespondenceSubject<Map<K, V>, K, V, E>.containsExactly(other: Map<K, E>) =
     containsExactly(other.toKeyValuePairs())
 
+/**
+ * Asserts that the map contains every entry in [other], and possibly others too.
+ *
+ * If the map keeps its entries in order (as `mapOf` does), you can also check that they appear in the same order by
+ * calling [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
+ */
 fun <K, V, E> PairedSubject<Map<K, V>, Pair<K, V>, Pair<K, E>>.containsAllIn(other: Map<K, E>) =
     containsAllIn(other.toKeyValuePairs())
+
+/**
+ * Asserts that the map contains every entry in [other] and nothing else.
+ *
+ * If the map keeps its entries in order (as `mapOf` does), you can also check that they appear in the same order by
+ * calling [inOrder][OrderedAsserter.inOrder] on the result.
+ */
 fun <K, V, E> PairedSubject<Map<K, V>, Pair<K, V>, Pair<K, E>>.containsExactly(other: Map<K, E>) =
     containsExactly(other.toKeyValuePairs())

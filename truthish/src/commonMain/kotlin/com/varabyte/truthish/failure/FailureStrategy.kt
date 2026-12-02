@@ -9,6 +9,7 @@ import com.varabyte.truthish.assertAll
  * a [Reportable] if needed.
  */
 interface FailureStrategy {
+    /** Handles a failed assertion's [report], e.g. by throwing an error or by collecting it for later. */
     fun handle(report: Report)
 }
 
@@ -78,6 +79,7 @@ class DeferredStrategy(private val summary: String? = null) : FailureStrategy {
         }
     }
 
+    /** Throws an error listing every report collected so far, if there are any. */
     fun handleNow() {
         if (reports.isNotEmpty()) {
             throw MultipleReportsError(reports, summary)

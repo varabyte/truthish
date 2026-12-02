@@ -16,6 +16,7 @@ import kotlin.reflect.KClass
  */
 class StringifierContext(val truncation: Truncation = Truncation.BothEnds) {
     companion object {
+        /** The context used when none is given. */
         val Default = StringifierContext()
     }
 
@@ -93,8 +94,10 @@ sealed class ValueStringifier(private val value: Any?) {
         }
     }
 
+    /** Renders the value as it appears in a report, e.g. `[ 1, 2, 3 ]` for a list. */
     abstract fun render(): String
 
+    // Uses `render` as it is a nice value to show in the debugger. Code should call `render` instead.
     final override fun toString() = render()
 
     /**

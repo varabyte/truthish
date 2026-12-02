@@ -1,7 +1,7 @@
 package com.varabyte.truthish.subjects
 
 /**
- * A subject for a value of container type [C] that holds unkeyed elements of type [T], e.g. an iterable.
+ * A value under test of container type [C] that holds unkeyed elements of type [T], e.g. an iterable.
  *
  * On top of the [ContainmentSubject] checks, this class is extended with assertions that look at the elements one by
  * one.

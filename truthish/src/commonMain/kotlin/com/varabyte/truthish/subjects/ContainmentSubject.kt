@@ -1,7 +1,7 @@
 package com.varabyte.truthish.subjects
 
 /**
- * A subject for a value of container type [C], e.g. a map or an iterable, that holds elements of type [T].
+ * A value under test of container type [C], e.g. a map or an iterable, that holds elements of type [T].
  *
  * This class is extended with assertions about which elements it holds, e.g. `contains` or `containsExactly`.
  *

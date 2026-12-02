@@ -11,7 +11,7 @@ import com.varabyte.truthish.util.truncate.Truncator
 internal val KeepStartContext = StringifierContext(Truncation.Anchored(Anchor.CenteredOn(0)))
 
 /**
- * A subject for an iterable.
+ * An iterable under test.
  */
 open class IterableSubject<T>(actual: Iterable<T>) : ElementsSubject<Iterable<T>, T>(actual) {
     final override fun Iterable<T>.toIterable() = this
@@ -110,6 +110,7 @@ private fun Details.addElementDifferences(expected: Iterable<*>, actual: Iterabl
  * Lets an assertion that passed also check that elements appear in the expected order, via [inOrder].
  */
 class OrderedAsserter internal constructor(private val checkInOrder: () -> Unit) {
+    /** Asserts that the expected elements appear in the collection in the same order. */
     fun inOrder() = checkInOrder()
 }
 
@@ -119,7 +120,10 @@ class OrderedAsserter internal constructor(private val checkInOrder: () -> Unit)
  */
 class ConsecutiveOrderedAsserter internal constructor(private val checkInOrder: (consecutive: Boolean) -> Unit) {
     /**
-     * @param consecutive If true, the elements must also appear next to each other, with nothing in between.
+     * Asserts that the expected elements appear in the collection in the same order.
+     *
+     * @param consecutive If true, the expected elements must also appear back to back, with no other elements between
+     *   them.
      */
     fun inOrder(consecutive: Boolean = false) = checkInOrder(consecutive)
 }

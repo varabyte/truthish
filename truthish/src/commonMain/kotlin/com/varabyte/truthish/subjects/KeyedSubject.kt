@@ -1,7 +1,7 @@
 package com.varabyte.truthish.subjects
 
 /**
- * A subject for a value of container type [C] that holds values of type [V] by keys of type [K], e.g. a map.
+ * A value under test of container type [C] that holds values of type [V] by keys of type [K], e.g. a map.
  *
  * Its elements are `key to value` pairs, e.g. `assertThat(map).contains('a' to 97)`.
  *

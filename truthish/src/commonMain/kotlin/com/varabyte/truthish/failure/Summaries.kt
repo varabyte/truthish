@@ -1,7 +1,7 @@
 package com.varabyte.truthish.failure
 
 /**
- * Re-usable summaries for all subjects
+ * Summary lines for failure reports, used by the built-in assertions and available to custom ones.
  */
 object Summaries {
     const val EXPECTED_NULL = "An object was not null"

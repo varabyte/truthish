@@ -10,7 +10,7 @@ package com.varabyte.truthish.subjects
 internal fun <K, V> Map<K, V>.toKeyValuePairs(): Iterable<Pair<K, V>> = entries.map { it.toPair() }.toSet()
 
 /**
- * A subject useful for testing the state of a [Map]'s entries.
+ * A map under test.
  *
  * Note that if you want to make assertions about a map's keys or values, you can assert against
  * them directly:

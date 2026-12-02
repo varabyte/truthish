@@ -42,17 +42,68 @@ interface AssertionEntryPoint {
     fun <S : Reportable> prepare(subject: S): S
 }
 
+/**
+ * Starts an assertion chain about the value [actual] from [this entry point][AssertionEntryPoint].
+ */
 fun <T> AssertionEntryPoint.that(actual: T) = prepare(Subject(actual))
+
+/**
+ * Starts an assertion chain about the iterable [actual] from [this entry point][AssertionEntryPoint].
+ */
 fun <T> AssertionEntryPoint.that(actual: Iterable<T>) = prepare(IterableSubject(actual))
+
+/**
+ * Starts an assertion chain about the map [actual] from [this entry point][AssertionEntryPoint].
+ */
 fun <K, V> AssertionEntryPoint.that(actual: Map<K, V>) = prepare(MapSubject(actual))
+
+/**
+ * Starts an assertion chain about the sequence [actual] from [this entry point][AssertionEntryPoint].
+ */
 fun <T> AssertionEntryPoint.that(actual: Sequence<T>) = prepare(SequenceSubject(actual))
+
+/**
+ * Starts an assertion chain about the array [actual] from [this entry point][AssertionEntryPoint].
+ */
 fun <T> AssertionEntryPoint.that(actual: Array<T>) = prepare(ArraySubject(actual))
+
+/**
+ * Starts an assertion chain about the array [actual] from [this entry point][AssertionEntryPoint].
+ */
 fun AssertionEntryPoint.that(actual: BooleanArray) = prepare(BooleanArraySubject(actual))
+
+/**
+ * Starts an assertion chain about the array [actual] from [this entry point][AssertionEntryPoint].
+ */
 fun AssertionEntryPoint.that(actual: ByteArray) = prepare(ByteArraySubject(actual))
+
+/**
+ * Starts an assertion chain about the array [actual] from [this entry point][AssertionEntryPoint].
+ */
 fun AssertionEntryPoint.that(actual: CharArray) = prepare(CharArraySubject(actual))
+
+/**
+ * Starts an assertion chain about the array [actual] from [this entry point][AssertionEntryPoint].
+ */
 fun AssertionEntryPoint.that(actual: ShortArray) = prepare(ShortArraySubject(actual))
+
+/**
+ * Starts an assertion chain about the array [actual] from [this entry point][AssertionEntryPoint].
+ */
 fun AssertionEntryPoint.that(actual: IntArray) = prepare(IntArraySubject(actual))
+
+/**
+ * Starts an assertion chain about the array [actual] from [this entry point][AssertionEntryPoint].
+ */
 fun AssertionEntryPoint.that(actual: LongArray) = prepare(LongArraySubject(actual))
+
+/**
+ * Starts an assertion chain about the array [actual] from [this entry point][AssertionEntryPoint].
+ */
 fun AssertionEntryPoint.that(actual: FloatArray) = prepare(FloatArraySubject(actual))
+
+/**
+ * Starts an assertion chain about the array [actual] from [this entry point][AssertionEntryPoint].
+ */
 fun AssertionEntryPoint.that(actual: DoubleArray) = prepare(DoubleArraySubject(actual))
 // Keep in sync with Truth.kt. Validated by EntryPointsKeptInSyncTest.
