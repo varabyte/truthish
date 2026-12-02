@@ -1,6 +1,10 @@
 package com.varabyte.truthish.failure
 
 import com.varabyte.truthish.assertAll
+import com.varabyte.truthish.util.stacktrace.StackTrace
+
+/** How the stack trace frame of a call to `assertAll` starts on the current platform. */
+internal expect val assertAllCall: String
 
 /**
  * A strategy for how an assertion failure should be handled.
@@ -31,52 +35,13 @@ class AssertionStrategy : FailureStrategy {
 class DeferredStrategy(private val summary: String? = null) : FailureStrategy {
     private val reports = mutableListOf<Report>()
 
-    // e.g. JVM: at com.varabyte.truthish.AssertAllTest.assertAllCallstacksAreCorrect(AssertAllTest.kt:133)
-    // exclude slashes so as not to clash with js node
-    private val jvmCallstackRegex = Regex("\\s+at ([^ /]+\\.kt:\\d+[^ ]+)")
-
-    // e.g. Node: at /Users/d9n/Code/1p/truthish/src/commonTest/kotlin/com/varabyte/truthish/AssertAllTest.kt:18:25
-    // NOTE: There are also callstack lines like "at AssertAllTest.protoOf.assertAllCollectsMultipleErrors_tljnxt_k$ (/Users/d9n/Code/1p/truthish/src/commonTest/kotlin/com/varabyte/truthish/AssertAllTest.kt:14:13)"
-    //       but I think we can skip over them and still get the user callstack line that we want, as user code will
-    //       always(?) look like this.
-    private val jsNodeCallstackRegex = Regex("\\s+at (/[^)]+)\\)?")
-
-    // e.g. at 1 test.kexe 0x104adf41f kfun:com.varabyte.truthish.AssertAllTest#assertAllCallstacksAreCorrect(){} + 1847 (/Users/d9n/Code/1p/truthish/src/commonTest/kotlin/com/varabyte/truthish/AssertAllTest.kt:133:21)
-    private val knCallstackRegex = Regex("\\s+at.+kfun:(.+)")
-
-    // Truthish's own frames, e.g. JVM: `com.varabyte.truthish.assertions.StringAssertionsKt.isEqualTo(...)`, or for a
-    // top-level function in Kotlin/Native: `com.varabyte.truthish.assertions#isEqualTo__at__...`
-    private val truthishCallstackRegex = Regex("^com\\.varabyte\\.truthish\\.(assertions|failure|subjects)[.#]")
-
-    // e.g. at protoOf.assertAllCallstacksAreCorrect_nyk2hi(/var/folders/5x/f_r3s2p53rx2l_lffc7m9nmw0000gn/T/_karma_webpack_413015/commons.js:29616)
-    private val jsBrowserCallstackRegex = Regex("\\.js\\?")
-
     override fun handle(report: Report) {
         reports.add(report)
-
-        val callstackLine =
-            Throwable()
-            .stackTraceToString()
-            // Reject JS browser callstacks because they're mangled
-            .takeUnless { jsBrowserCallstackRegex.containsMatchIn(it) }
-            ?.split("\n")
-            ?.drop(1) // Drop "java.lang.Throwable" line
-            ?.asSequence()
-            ?.mapNotNull { stackTraceLine ->
-                jvmCallstackRegex.matchEntire(stackTraceLine)
-                    ?: knCallstackRegex.matchEntire(stackTraceLine)
-                    ?: jsNodeCallstackRegex.matchEntire(stackTraceLine)
-            }
-            ?.map { match -> match.groupValues[1] }
-            ?.filterNot {
-                truthishCallstackRegex.containsMatchIn(it)
-                        || it.startsWith("kotlin.") // Kotlin/Native
-            }
-            ?.firstOrNull()
-
-        if (callstackLine != null) {
-            report.details.add(DetailsFor.AT to AnyStringifier(callstackLine))
-        }
+        // The frame `assertAll` invoked is the line in its block that led here. Finding it by `assertAll`, instead of
+        // by skipping Truthish's own frames, keeps it right when the failure happens inside a user's own assertion.
+        StackTrace.parse(Throwable().stackTraceToString().lines())
+            ?.findFrameCalledBy(assertAllCall)
+            ?.let { blockFrame -> report.details.add(DetailsFor.AT to AnyStringifier(blockFrame)) }
     }
 
     /** Throws an error listing every report collected so far, if there are any. */
