@@ -116,7 +116,7 @@ fun assertAll(summary: String? = null, block: AssertAllScope.() -> Unit) {
  * You can start multiple assertion chains within it, e.g. using `that(...)`, and if any of them trigger a failure,
  * their report will be deferred until the block ends (instead of throwing right away).
  */
-class AssertAllScope(summary: String?) : AssertionEntryPoint {
+class AssertAllScope internal constructor(summary: String?) : AssertionEntryPoint {
     internal val deferredStrategy = DeferredStrategy(summary)
 
     override fun <S : Reportable> prepare(subject: S): S {
@@ -171,7 +171,7 @@ fun assertWithMessage(message: String) = MessageEntryPoint(message)
  * An entry point whose assertion chains include a message in their failure reports, as returned by
  * [assertWithMessage].
  */
-class MessageEntryPoint(
+class MessageEntryPoint internal constructor(
     private val message: String,
     private val strategyOverride: FailureStrategy? = null,
 ) : AssertionEntryPoint {
