@@ -19,7 +19,7 @@ repositories {
 }
 
 group = "com.varabyte.truthish"
-version = "2.0.0-SNAPSHOT"
+version = libs.versions.truthish.get()
 
 /**
  * Extract the line coverage calculation from a generated Kover XML report.
