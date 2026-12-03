@@ -97,6 +97,10 @@ kotlin {
         compilerOptions {
             // We used to support JDK8 but support for it is getting dropped, e.g. on GitHub CIs, so moved to JDK11
             jvmTarget.set(JvmTarget.JVM_11)
+            // `jvmTarget` only sets the bytecode version. This next line tells the Kotlin compiler to compile against
+            // that JDK's API, so someone building with a newer JDK can't link in methods that users on the target JDK
+            // don't have (e.g. Java 21's `List.removeFirst`).
+            freeCompilerArgs.add(jvmTarget.map { "-Xjdk-release=${it.target}" })
         }
     }
     js {
