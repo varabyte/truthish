@@ -43,6 +43,7 @@ fun <A, E> PairedSubject<*, A, E>.contains(element: E) = asserter.contains(eleme
  * Duplicates count: each copy of an element in [other] needs its own copy in the collection. To also check that the
  * elements appear in the same order, call [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun <A, E> PairedSubject<*, A, E>.containsAllIn(other: Iterable<E>): ConsecutiveOrderedAsserter =
     asserter.containsAllIn(other)
 
@@ -52,6 +53,7 @@ fun <A, E> PairedSubject<*, A, E>.containsAllIn(other: Iterable<E>): Consecutive
  * Duplicates count: each copy of an element in [elements] needs its own copy in the collection. To also check that
  * the elements appear in the same order, call [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun <A, E> PairedSubject<*, A, E>.containsAllIn(vararg elements: E) = containsAllIn(elements.asIterable())
 
 /**
@@ -61,6 +63,7 @@ fun <A, E> PairedSubject<*, A, E>.containsAllIn(vararg elements: E) = containsAl
  * elements appear in the same order, call [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
  */
 // Avoids a clash on the JVM with the `vararg` overload, which also compiles to an array parameter
+@IgnorableReturnValue
 @JvmName("containsAllInArray")
 fun <A, E> PairedSubject<*, A, E>.containsAllIn(other: Array<out E>) = containsAllIn(*other)
 
@@ -70,6 +73,7 @@ fun <A, E> PairedSubject<*, A, E>.containsAllIn(other: Array<out E>) = containsA
  * Duplicates count: each copy of an element in [other] needs its own copy in the collection. To also check that the
  * elements appear in the same order, call [inOrder][OrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun <A, E> PairedSubject<*, A, E>.containsExactly(other: Iterable<E>): OrderedAsserter = asserter.containsExactly(other)
 
 /**
@@ -78,6 +82,7 @@ fun <A, E> PairedSubject<*, A, E>.containsExactly(other: Iterable<E>): OrderedAs
  * Duplicates count: each copy of an element in [elements] needs its own copy in the collection. To also check that
  * the elements appear in the same order, call [inOrder][OrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun <A, E> PairedSubject<*, A, E>.containsExactly(vararg elements: E) = containsExactly(elements.asIterable())
 
 /**
@@ -87,5 +92,6 @@ fun <A, E> PairedSubject<*, A, E>.containsExactly(vararg elements: E) = contains
  * elements appear in the same order, call [inOrder][OrderedAsserter.inOrder] on the result.
  */
 // Avoids a clash on the JVM with the `vararg` overload, which also compiles to an array parameter
+@IgnorableReturnValue
 @JvmName("containsExactlyArray")
 fun <A, E> PairedSubject<*, A, E>.containsExactly(other: Array<out E>) = containsExactly(*other)

@@ -196,9 +196,10 @@ class MessageEntryPoint internal constructor(
 // users can start opting into warnings for code that doesn't use returned values, which would require ugly `val _ = `
 // code (such as `assertThrows { val _ = explode() }`) to suppress it.
 // See also: https://github.com/varabyte/truthish/issues/13
+@IgnorableReturnValue
 inline fun <reified T : Throwable> assertThrows(message: String? = null, block: () -> Any?): T {
     val unexpectedException = try {
-        block()
+        val _ = block()
         null
     }
     catch (t: Throwable) {

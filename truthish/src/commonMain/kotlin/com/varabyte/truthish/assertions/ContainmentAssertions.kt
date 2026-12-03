@@ -76,6 +76,7 @@ fun <T> ContainmentSubject<*, T>.containsAnyIn(other: Array<T>) = containsAnyIn(
  * Duplicates count: each copy of an element in [other] needs its own copy in the collection. To also check that the
  * elements appear in the same order, call [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun <T> ContainmentSubject<*, T>.containsAllIn(other: Iterable<T>): ConsecutiveOrderedAsserter =
     asserter.containsAllIn(other)
 
@@ -85,6 +86,7 @@ fun <T> ContainmentSubject<*, T>.containsAllIn(other: Iterable<T>): ConsecutiveO
  * Duplicates count: each copy of an element in [elements] needs its own copy in the collection. To also check that
  * the elements appear in the same order, call [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun <T> ContainmentSubject<*, T>.containsAllIn(vararg elements: T) = containsAllIn(elements.asIterable())
 
 /**
@@ -93,6 +95,7 @@ fun <T> ContainmentSubject<*, T>.containsAllIn(vararg elements: T) = containsAll
  * Duplicates count: each copy of an element in [other] needs its own copy in the collection. To also check that the
  * elements appear in the same order, call [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 @JvmName("containsAllInArray")
 fun <T> ContainmentSubject<*, T>.containsAllIn(other: Array<T>) = containsAllIn(*other)
 
@@ -118,6 +121,7 @@ fun <T> ContainmentSubject<*, T>.containsNoneIn(other: Array<T>) = containsNoneI
  * Duplicates count: each copy of an element in [other] needs its own copy in the collection. To also check that the
  * elements appear in the same order, call [inOrder][OrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun <T> ContainmentSubject<*, T>.containsExactly(other: Iterable<T>): OrderedAsserter =
     asserter.containsExactly(other)
 
@@ -127,6 +131,7 @@ fun <T> ContainmentSubject<*, T>.containsExactly(other: Iterable<T>): OrderedAss
  * Duplicates count: each copy of an element in [elements] needs its own copy in the collection. To also check that
  * the elements appear in the same order, call [inOrder][OrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun <T> ContainmentSubject<*, T>.containsExactly(vararg elements: T) = containsExactly(elements.asIterable())
 
 /**
@@ -135,5 +140,6 @@ fun <T> ContainmentSubject<*, T>.containsExactly(vararg elements: T) = containsE
  * Duplicates count: each copy of an element in [other] needs its own copy in the collection. To also check that the
  * elements appear in the same order, call [inOrder][OrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 @JvmName("containsExactlyArray")
 fun <T> ContainmentSubject<*, T>.containsExactly(other: Array<T>) = containsExactly(*other)

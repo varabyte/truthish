@@ -54,6 +54,7 @@ fun <A, E> CorrespondenceSubject<A, E>.containsAnyIn(other: Array<out E>) = cont
  *
  * @see Correspondence
  */
+@IgnorableReturnValue
 fun <A, E> CorrespondenceSubject<A, E>.containsAllIn(other: Iterable<E>): ConsecutiveOrderedAsserter =
     asserter.containsAllIn(other)
 
@@ -66,6 +67,7 @@ fun <A, E> CorrespondenceSubject<A, E>.containsAllIn(other: Iterable<E>): Consec
  *
  * @see Correspondence
  */
+@IgnorableReturnValue
 fun <A, E> CorrespondenceSubject<A, E>.containsAllIn(vararg elements: E) = containsAllIn(elements.asIterable())
 
 /**
@@ -77,6 +79,7 @@ fun <A, E> CorrespondenceSubject<A, E>.containsAllIn(vararg elements: E) = conta
  *
  * @see Correspondence
  */
+@IgnorableReturnValue
 @JvmName("containsAllInArray")
 fun <A, E> CorrespondenceSubject<A, E>.containsAllIn(other: Array<out E>) = containsAllIn(*other)
 
@@ -110,6 +113,7 @@ fun <A, E> CorrespondenceSubject<A, E>.containsNoneIn(other: Array<out E>) = con
  *
  * @see Correspondence
  */
+@IgnorableReturnValue
 fun <A, E> CorrespondenceSubject<A, E>.containsExactly(other: Iterable<E>): OrderedAsserter =
     asserter.containsExactly(other)
 
@@ -120,6 +124,7 @@ fun <A, E> CorrespondenceSubject<A, E>.containsExactly(other: Iterable<E>): Orde
  *
  * @see Correspondence
  */
+@IgnorableReturnValue
 fun <A, E> CorrespondenceSubject<A, E>.containsExactly(vararg elements: E) = containsExactly(elements.asIterable())
 
 /**
@@ -130,5 +135,6 @@ fun <A, E> CorrespondenceSubject<A, E>.containsExactly(vararg elements: E) = con
  *
  * @see Correspondence
  */
+@IgnorableReturnValue
 @JvmName("containsExactlyArray")
 fun <A, E> CorrespondenceSubject<A, E>.containsExactly(other: Array<out E>) = containsExactly(*other)

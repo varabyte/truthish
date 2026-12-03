@@ -75,6 +75,7 @@ fun <K, V> MapSubject<K, V>.containsAnyIn(other: Map<K, V>) = containsAnyIn(othe
  * If the map keeps its entries in order (as `mapOf` does), you can also check that they appear in the same order by
  * calling [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun <K, V> MapSubject<K, V>.containsAllIn(other: Map<K, V>) = containsAllIn(other.toKeyValuePairs())
 
 /**
@@ -88,6 +89,7 @@ fun <K, V> MapSubject<K, V>.containsNoneIn(other: Map<K, V>) = containsNoneIn(ot
  * If the map keeps its entries in order (as `mapOf` does), you can also check that they appear in the same order by
  * calling [inOrder][OrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun <K, V> MapSubject<K, V>.containsExactly(other: Map<K, V>) = containsExactly(other.toKeyValuePairs())
 
 /**
@@ -107,6 +109,7 @@ fun <K, V, E> KeyedCorrespondenceSubject<Map<K, V>, K, V, E>.containsAnyIn(other
  *
  * @see Correspondence
  */
+@IgnorableReturnValue
 fun <K, V, E> KeyedCorrespondenceSubject<Map<K, V>, K, V, E>.containsAllIn(other: Map<K, E>) =
     containsAllIn(other.toKeyValuePairs())
 
@@ -126,6 +129,7 @@ fun <K, V, E> KeyedCorrespondenceSubject<Map<K, V>, K, V, E>.containsNoneIn(othe
  *
  * @see Correspondence
  */
+@IgnorableReturnValue
 fun <K, V, E> KeyedCorrespondenceSubject<Map<K, V>, K, V, E>.containsExactly(other: Map<K, E>) =
     containsExactly(other.toKeyValuePairs())
 
@@ -135,6 +139,7 @@ fun <K, V, E> KeyedCorrespondenceSubject<Map<K, V>, K, V, E>.containsExactly(oth
  * If the map keeps its entries in order (as `mapOf` does), you can also check that they appear in the same order by
  * calling [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun <K, V, E> PairedSubject<Map<K, V>, Pair<K, V>, Pair<K, E>>.containsAllIn(other: Map<K, E>) =
     containsAllIn(other.toKeyValuePairs())
 
@@ -144,5 +149,6 @@ fun <K, V, E> PairedSubject<Map<K, V>, Pair<K, V>, Pair<K, E>>.containsAllIn(oth
  * If the map keeps its entries in order (as `mapOf` does), you can also check that they appear in the same order by
  * calling [inOrder][OrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun <K, V, E> PairedSubject<Map<K, V>, Pair<K, V>, Pair<K, E>>.containsExactly(other: Map<K, E>) =
     containsExactly(other.toKeyValuePairs())

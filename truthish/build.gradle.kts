@@ -86,6 +86,13 @@ fun LanguageSettingsBuilder.setToVersion(version: String) {
 }
 
 kotlin {
+    compilerOptions {
+        // Assertion results are meant to be chained, so ignoring one is usually a mistake; functions whose results are
+        // fine to drop are marked with `@IgnorableReturnValue`.
+        // See also: https://kotlinlang.org/docs/unused-return-value-checker.html
+        freeCompilerArgs.add("-Xreturn-value-checker=full")
+    }
+
     jvm {
         compilerOptions {
             // We used to support JDK8 but support for it is getting dropped, e.g. on GitHub CIs, so moved to JDK11

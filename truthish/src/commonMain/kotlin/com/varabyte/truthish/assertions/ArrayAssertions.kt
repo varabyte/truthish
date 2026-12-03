@@ -81,6 +81,7 @@ fun BooleanArraySubject.containsAnyIn(other: BooleanArray) = containsAnyIn(other
  * Duplicates count: each copy of an element in [other] needs its own copy in the array. To also check that the
  * elements appear in the same order, call [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun BooleanArraySubject.containsAllIn(other: BooleanArray) = containsAllIn(other.toTypedArray())
 
 /**
@@ -94,6 +95,7 @@ fun BooleanArraySubject.containsNoneIn(other: BooleanArray) = containsNoneIn(oth
  * Duplicates count: each copy of an element in [other] needs its own copy in the array. To also check that the
  * elements appear in the same order, call [inOrder][OrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun BooleanArraySubject.containsExactly(other: BooleanArray) = containsExactly(other.toTypedArray())
 
 /**
@@ -134,6 +136,7 @@ fun ByteArraySubject.containsAnyIn(other: ByteArray) = containsAnyIn(other.toTyp
  * Duplicates count: each copy of an element in [other] needs its own copy in the array. To also check that the
  * elements appear in the same order, call [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun ByteArraySubject.containsAllIn(other: ByteArray) = containsAllIn(other.toTypedArray())
 
 /**
@@ -147,6 +150,7 @@ fun ByteArraySubject.containsNoneIn(other: ByteArray) = containsNoneIn(other.toT
  * Duplicates count: each copy of an element in [other] needs its own copy in the array. To also check that the
  * elements appear in the same order, call [inOrder][OrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun ByteArraySubject.containsExactly(other: ByteArray) = containsExactly(other.toTypedArray())
 
 /**
@@ -187,6 +191,7 @@ fun CharArraySubject.containsAnyIn(other: CharArray) = containsAnyIn(other.toTyp
  * Duplicates count: each copy of an element in [other] needs its own copy in the array. To also check that the
  * elements appear in the same order, call [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun CharArraySubject.containsAllIn(other: CharArray) = containsAllIn(other.toTypedArray())
 
 /**
@@ -200,6 +205,7 @@ fun CharArraySubject.containsNoneIn(other: CharArray) = containsNoneIn(other.toT
  * Duplicates count: each copy of an element in [other] needs its own copy in the array. To also check that the
  * elements appear in the same order, call [inOrder][OrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun CharArraySubject.containsExactly(other: CharArray) = containsExactly(other.toTypedArray())
 
 /**
@@ -240,6 +246,7 @@ fun ShortArraySubject.containsAnyIn(other: ShortArray) = containsAnyIn(other.toT
  * Duplicates count: each copy of an element in [other] needs its own copy in the array. To also check that the
  * elements appear in the same order, call [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun ShortArraySubject.containsAllIn(other: ShortArray) = containsAllIn(other.toTypedArray())
 
 /**
@@ -253,6 +260,7 @@ fun ShortArraySubject.containsNoneIn(other: ShortArray) = containsNoneIn(other.t
  * Duplicates count: each copy of an element in [other] needs its own copy in the array. To also check that the
  * elements appear in the same order, call [inOrder][OrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun ShortArraySubject.containsExactly(other: ShortArray) = containsExactly(other.toTypedArray())
 
 /**
@@ -293,6 +301,7 @@ fun IntArraySubject.containsAnyIn(other: IntArray) = containsAnyIn(other.toTyped
  * Duplicates count: each copy of an element in [other] needs its own copy in the array. To also check that the
  * elements appear in the same order, call [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun IntArraySubject.containsAllIn(other: IntArray) = containsAllIn(other.toTypedArray())
 
 /**
@@ -306,6 +315,7 @@ fun IntArraySubject.containsNoneIn(other: IntArray) = containsNoneIn(other.toTyp
  * Duplicates count: each copy of an element in [other] needs its own copy in the array. To also check that the
  * elements appear in the same order, call [inOrder][OrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun IntArraySubject.containsExactly(other: IntArray) = containsExactly(other.toTypedArray())
 
 /**
@@ -346,6 +356,7 @@ fun LongArraySubject.containsAnyIn(other: LongArray) = containsAnyIn(other.toTyp
  * Duplicates count: each copy of an element in [other] needs its own copy in the array. To also check that the
  * elements appear in the same order, call [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun LongArraySubject.containsAllIn(other: LongArray) = containsAllIn(other.toTypedArray())
 
 /**
@@ -359,6 +370,7 @@ fun LongArraySubject.containsNoneIn(other: LongArray) = containsNoneIn(other.toT
  * Duplicates count: each copy of an element in [other] needs its own copy in the array. To also check that the
  * elements appear in the same order, call [inOrder][OrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun LongArraySubject.containsExactly(other: LongArray) = containsExactly(other.toTypedArray())
 
 /**
@@ -399,6 +411,7 @@ fun FloatArraySubject.containsAnyIn(other: FloatArray) = containsAnyIn(other.toT
  * Duplicates count: each copy of an element in [other] needs its own copy in the array. To also check that the
  * elements appear in the same order, call [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun FloatArraySubject.containsAllIn(other: FloatArray) = containsAllIn(other.toTypedArray())
 
 /**
@@ -412,6 +425,7 @@ fun FloatArraySubject.containsNoneIn(other: FloatArray) = containsNoneIn(other.t
  * Duplicates count: each copy of an element in [other] needs its own copy in the array. To also check that the
  * elements appear in the same order, call [inOrder][OrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun FloatArraySubject.containsExactly(other: FloatArray) = containsExactly(other.toTypedArray())
 
 /**
@@ -452,6 +466,7 @@ fun DoubleArraySubject.containsAnyIn(other: DoubleArray) = containsAnyIn(other.t
  * Duplicates count: each copy of an element in [other] needs its own copy in the array. To also check that the
  * elements appear in the same order, call [inOrder][ConsecutiveOrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun DoubleArraySubject.containsAllIn(other: DoubleArray) = containsAllIn(other.toTypedArray())
 
 /**
@@ -465,4 +480,5 @@ fun DoubleArraySubject.containsNoneIn(other: DoubleArray) = containsNoneIn(other
  * Duplicates count: each copy of an element in [other] needs its own copy in the array. To also check that the
  * elements appear in the same order, call [inOrder][OrderedAsserter.inOrder] on the result.
  */
+@IgnorableReturnValue
 fun DoubleArraySubject.containsExactly(other: DoubleArray) = containsExactly(other.toTypedArray())
