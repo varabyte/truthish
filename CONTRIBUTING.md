@@ -27,7 +27,7 @@ Other than that, just a few rules:
       there are no guarantees we'll take the change.
     * Ways to connect:
         * [Join my Discord!](https://discord.gg/5NZ2GKV5Cs)
-        * Follow me on Twitter: [@bitspittle](https://twitter.com/bitspittle)
+        * Follow me on Bluesky: [@bitspittle.bsky.social](https://bsky.app/profile/bitspittle.bsky.social)
         * You can send direct queries to [my email](mailto:bitspittle@gmail.com).
 
 These rules are NOT dogma. I am always open to exceptions, but be ready to explain why your situation is special!
