@@ -223,11 +223,11 @@ kotlin {
     jvm()
     js {
         browser()
-        nodeJs()
+        nodejs()
     }
     wasmJs {
       browser()
-      nodeJs()
+      nodejs()
       d8()
     }
 
