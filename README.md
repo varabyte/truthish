@@ -226,18 +226,18 @@ kotlin {
         nodejs()
     }
     wasmJs {
-      browser()
-      nodejs()
-      d8()
+        browser()
+        nodejs()
+        d8()
     }
 
     linuxArm64()
     linuxX64()
-    macosArm64() // Mac M1+
+    macosArm64() // Apple Silicon Macs
     mingwX64() // Windows
-    iosArm64() // iOS M1+
-    iosX64() // iOS Intel
-    iosSimulatorArm64()
+    iosArm64() // iOS devices
+    iosX64() // iOS simulator on Intel Macs
+    iosSimulatorArm64() // iOS simulator on Apple Silicon Macs
     android() // For KMP Android library; may be `androidTarget` for older projects
 
     sourceSets {
