@@ -1,5 +1,5 @@
 [versions]
-truthish = "2.0.0-SNAPSHOT"
+truthish = "2.0.0"
 #------------------------
 # Also the oldest Kotlin that JS / Wasm / Native users can use, since older compilers reject newer klibs. Keep the
 # README badge in sync.
