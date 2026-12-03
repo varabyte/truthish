@@ -57,9 +57,9 @@ jobs:
       - name: Publish GCloud
         if: inputs.repo-gcloud
         run: |
-          ./gradlew publishAllPublicationsToGCloudMavenRepository
+          ./gradlew :truthish:publishAllPublicationsToGCloudMavenRepository
 
       - name: Publish Maven Central
         if: inputs.repo-mavencentral
         run: |
-          ./gradlew publishAllPublicationsToMavenCentralRepository
+          ./gradlew :truthish:publishAllPublicationsToMavenCentralRepository

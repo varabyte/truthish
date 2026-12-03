@@ -31,7 +31,7 @@ jobs:
       - name: Generate coverage output
         # Keep only the coverage number, in case anything else (e.g. a plugin's setup message) gets printed
         run: |
-          COVERAGE=$(${{github.workspace}}/gradlew -q printLineCoverage | grep -E '^[0-9]+(\.[0-9]+)?$')
+          COVERAGE=$(${{github.workspace}}/gradlew -q :truthish:printLineCoverage | grep -E '^[0-9]+(\.[0-9]+)?$')
           echo "COVERAGE=$COVERAGE" >> $GITHUB_ENV
 
       - name: Update dynamic badge gist
