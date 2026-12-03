@@ -177,6 +177,34 @@ lists, just with different values. Without mismatches, you would get "Missing: B
 
 Maps support mismatches automatically, pairing their entries by key.
 
+#### The "unused return value" checker
+
+Starting in Kotlin 2.3.0, you can enable [warnings for ignored return values](https://kotlinlang.org/docs/unused-return-value-checker.html).
+Truthish supports this feature as of version 2.0.0.
+
+For example, below, the user _should_ have written `assertThat(myMap).isEmpty()` but instead autocompleted the `isEmpty`
+call in the wrong place, resulting in no-op code. With this feature enabled, they will get a useful warning:
+
+```kotlin
+   assertThat(myMap.isEmpty())
+// ~~~~~~~~~~
+// Unused return value of 'assertThat'
+```
+
+Starting in Kotlin 2.5.0, the checker is stable and on by default, so there's nothing to set up. In Kotlin 2.3 and 2.4,
+it's experimental, so you need to opt into it in your module's build script:
+
+```kotlin
+// build.gradle.kts
+// Only needed for Kotlin 2.3 and 2.4
+
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xreturn-value-checker=check")
+    }
+}
+```
+
 ## Using Truthish in Your Project
 
 ### Multiplatform
