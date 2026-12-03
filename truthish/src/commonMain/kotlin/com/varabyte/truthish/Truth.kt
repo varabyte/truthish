@@ -103,6 +103,10 @@ fun assertThat(actual: DoubleArray) = AssertionEntryPoint.that(actual)
  * But was : 30
  * At      : org.example.DatabaseTest.queryPerson$lambda$0(DatabaseTest.kt:48)
  * ```
+ *
+ * WARNING: Only failed assertions are deferred: if [block] throws, the exception propagates as usual, and the failures
+ * collected before it are not reported. Inside the block, prefer safe calls (`?.`) to `!!`, so a missing value won't
+ * end the block with an NPE, e.g. `that(person.address?.city).isEqualTo("Paris")`.
  */
 fun assertAll(summary: String? = null, block: AssertAllScope.() -> Unit) {
     val assertAllScope = AssertAllScope(summary)
@@ -131,6 +135,41 @@ class AssertAllScope internal constructor(summary: String?) : AssertionEntryPoin
      * @see assertWithMessage
      */
     fun withMessage(message: String) = MessageEntryPoint(message, strategy)
+
+    // region prevent calling methods invalid in assertAll scope
+
+    // The members in this region shadow the top-level functions of the same name inside an `assertAll` block, turning
+    // calls to them into compile errors. Users trying to use them probably did it by accident out of habit, but if
+    // done, each one would have thrown right away, ending the block and losing any other failures collected so far.
+
+    /** Dummy function to protect against people calling the wrong method out of habit. */
+    @Deprecated(
+        "`assertThat` is not allowed inside `assertAll`. Use `that` instead.",
+        ReplaceWith("that(actual)"),
+        level = DeprecationLevel.ERROR,
+    )
+    fun assertThat(@Suppress("unused") actual: Any?): Nothing = throw UnsupportedOperationException()
+
+    /** Dummy function to protect against people calling the wrong method out of habit. */
+    @Deprecated(
+        "`assertWithMessage` is not allowed inside `assertAll`. Use `withMessage` instead.",
+        ReplaceWith("withMessage(message)"),
+        level = DeprecationLevel.ERROR,
+    )
+    fun assertWithMessage(@Suppress("unused") message: String): Nothing = throw UnsupportedOperationException()
+
+    /** Dummy function to protect against people calling the wrong method out of habit. */
+    @Suppress("DeprecatedCallableAddReplaceWith") // No one-size-fits-all suggestion for this mistake
+    @Deprecated(
+        "`assertAll` blocks can't be nested. Put inner checks directly in the outer block instead.",
+        level = DeprecationLevel.ERROR,
+    )
+    fun assertAll(
+        @Suppress("unused") summary: String? = null,
+        @Suppress("unused") block: AssertAllScope.() -> Unit,
+    ): Nothing = throw UnsupportedOperationException()
+
+    // endregion
 }
 
 /**
