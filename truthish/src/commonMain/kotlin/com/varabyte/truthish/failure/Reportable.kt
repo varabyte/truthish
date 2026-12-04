@@ -23,14 +23,16 @@ internal fun Details.addMessage(message: String) {
  * Base class for any object that may want to send a failure report.
  */
 abstract class Reportable {
+    // These are internal so they won't leak into an assertion chain, e.g. `assertThat(x).name`.
+
     /** Handles each failure report, by default by throwing an [AssertionError]. */
-    var strategy: FailureStrategy = AssertionStrategy()
+    internal var strategy: FailureStrategy = AssertionStrategy()
     /** A message that describes the assertion, shown first if set. */
-    var message: String? = null
+    internal var message: String? = null
     /** A name for the value being checked, e.g. "Age of Alice", shown only if set. */
-    var name: String? = null
+    internal var name: String? = null
     /** Context about where this value comes from, shown only if set. */
-    var valueOf: String? = null
+    internal var valueOf: String? = null
 
     /**
      * Modifies [report] with this reportable's values before handing it off to [strategy] to handle.
