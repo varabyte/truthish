@@ -248,12 +248,12 @@ class PairedAssertionsTest {
         )
         val e = assertThrows<AssertionError> {
             assertThat(warnings)
-                .comparingElementsUsing("contains every string in") { warning, fragments: List<String> ->
-                    fragments.all { it in warning }
+                .comparingElementsUsing("contains every substring in") { warning, substrings: List<String> ->
+                    substrings.all { it in warning }
                 }
-                .pairingMismatchesWhen { warning, fragments -> fragments.first() in warning }
-                .explainingMismatchesWith { warning, fragments ->
-                    fragments.filterNot { it in warning }.joinToString(prefix = "is missing ")
+                .pairingMismatchesWhen { warning, substrings -> substrings.first() in warning }
+                .explainingMismatchesWith { warning, substrings ->
+                    substrings.filterNot { it in warning }.joinToString(prefix = "is missing ")
                 }
                 .containsExactly(
                     listOf("Variant `Outlined`", "`PRIVATE_VARIANT`"),
@@ -266,7 +266,7 @@ class PairedAssertionsTest {
 
             Expected exactly all elements from: [ [ "Variant `Outlined`", "`PRIVATE_VARIANT`" ], [ "Keyframes `Spin`", "`PRIVATE_KEYFRAMES`" ] ]
             But was                           : [ "Variant `Outlined` is not public. Suppress with `PRIVATE_VARIANT`.", "Keyframes `Spin` is not public. Suppress with `KEYFRAMES_PRIVATE`." ]
-            Testing whether                   : actual value contains every string in expected value
+            Testing whether                   : actual value contains every substring in expected value
             Mismatch                          : expected [ "Keyframes `Spin`", "`PRIVATE_KEYFRAMES`" ]
                                                 but was  "Keyframes `Spin` is not public. Suppress with `KEYFRAMES_PRIVATE`."
                                                 → is missing `PRIVATE_KEYFRAMES`
@@ -277,12 +277,12 @@ class PairedAssertionsTest {
 
     @Test
     fun pairingCorrespondencesPairAndExplainMismatches() {
-        val containsAll = PairingCorrespondence(
-            Correspondence<String, List<String>>("contains every string in") { warning, fragments ->
-                fragments.all { it in warning }
+        val containsAllSubstrings = PairingCorrespondence(
+            Correspondence<String, List<String>>("contains every substring in") { text, substrings ->
+                substrings.all { it in text }
             },
-            pairer = { warning, fragments -> fragments.any { it in warning } },
-            explainer = { warning, fragments -> "is missing ${fragments.filterNot { it in warning }}" },
+            pairer = { text, substrings -> substrings.any { it in text } },
+            explainer = { text, substrings -> "is missing ${substrings.filterNot { it in text }}" },
         )
         val warnings = listOf(
             "Variant `Outlined` is not public. Suppress with `PRIVATE_VARIANT`.",
@@ -290,7 +290,7 @@ class PairedAssertionsTest {
         )
         val e = assertThrows<AssertionError> {
             assertThat(warnings)
-                .comparingElementsUsing(containsAll)
+                .comparingElementsUsing(containsAllSubstrings)
                 .containsExactly(
                     listOf("Variant `Outlined`", "`PRIVATE_VARIANT`"),
                     listOf("Keyframes `Spin`", "`PRIVATE_KEYFRAMES`"),
@@ -302,7 +302,7 @@ class PairedAssertionsTest {
 
             Expected exactly all elements from: [ [ "Variant `Outlined`", "`PRIVATE_VARIANT`" ], [ "Keyframes `Spin`", "`PRIVATE_KEYFRAMES`" ] ]
             But was                           : [ "Variant `Outlined` is not public. Suppress with `PRIVATE_VARIANT`.", "Keyframes `Spin` is not public. Suppress with `KEYFRAMES_PRIVATE`." ]
-            Testing whether                   : actual value contains every string in expected value
+            Testing whether                   : actual value contains every substring in expected value
             Mismatch                          : expected [ "Keyframes `Spin`", "`PRIVATE_KEYFRAMES`" ]
                                                 but was  "Keyframes `Spin` is not public. Suppress with `KEYFRAMES_PRIVATE`."
                                                 → is missing [`PRIVATE_KEYFRAMES`]

@@ -115,16 +115,16 @@ fun <C, T, E> ElementsSubject<C, T>.comparingElementsUsing(
  *
  * ```
  * // With a PairingCorrespondence
- * assertThat(warnings)
+ * assertThat(values)
  *     .comparingElementsUsing(pairingCorrespondence)
- *     .containsExactly(expectedFragments)
+ *     .containsExactly(correspondingValues)
  *
  * // With a plain Correspondence
- * assertThat(warnings)
+ * assertThat(values)
  *     .comparingElementsUsing(correspondence)
- *     .pairingMismatchesWhen { warning, fragments -> ... }
- *     .explainingMismatchesWith { warning, fragments -> ... }
- *     .containsExactly(expectedFragments)
+ *     .pairingMismatchesWhen { actual, expected -> ... }
+ *     .explainingMismatchesWith { actual, expected -> ... }
+ *     .containsExactly(correspondingValues)
  * ```
  *
  * To replace its explainer for one assertion, call [PairedSubject.explainingMismatchesWith] on the result.
@@ -185,17 +185,17 @@ fun <C, T> ElementsSubject<C, T>.pairingMismatchesBy(key: (T) -> Any?) =
     pairingMismatchesWhen { actual, expected -> key(actual)?.let { it == key(expected) } ?: false }
 
 /**
- * Like [ElementsSubject.pairingMismatchesWhen][com.varabyte.truthish.assertions.pairingMismatchesWhen], for elements
- * compared using a correspondence, where actual and expected elements can have different types.
+ * Like [pairingMismatchesWhen] with an [ElementsSubject] receiver, but for elements compared using a [Correspondence],
+ * where actual and expected elements can have different types.
  *
- * For example, pairing each warning with the fragments it was meant to contain:
+ * For example, pairing each warning with the substrings it was meant to contain:
  * ```
  * assertThat(warnings)
- *     .comparingElementsUsing("contains every string in") { warning, fragments: List<String> ->
- *         fragments.all { it in warning }
+ *     .comparingElementsUsing("contains every substring in") { warning, substrings: List<String> ->
+ *         substrings.all { it in warning }
  *     }
- *     .pairingMismatchesWhen { warning, fragments -> fragments.any { it in warning } }
- *     .containsExactly(expectedFragments)
+ *     .pairingMismatchesWhen { warning, substrings -> substrings.any { it in warning } }
+ *     .containsExactly(expectedSubstrings)
  * ```
  */
 fun <C, A, E> ElementsCorrespondenceSubject<C, A, E>.pairingMismatchesWhen(

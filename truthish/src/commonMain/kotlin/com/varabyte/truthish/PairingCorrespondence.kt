@@ -9,32 +9,32 @@ import com.varabyte.truthish.subjects.PairedSubject
 /**
  * A [Correspondence] bundled with how to pair and explain its mismatches, so it can be shared across tests.
  *
- * For example, to check warnings against the fragments each one should contain:
+ * For example, to check warnings against the substrings each one should contain:
  * ```
  * // With a plain Correspondence
- * val containsAll = Correspondence<String, List<String>>("contains every string in") { warning, fragments ->
- *     fragments.all { it in warning }
+ * val containsAllSubstrings = Correspondence<String, List<String>>("contains every substring in") { text, substrings ->
+ *     substrings.all { it in text }
  * }
  *
  * assertThat(warnings)
- *     .comparingElementsUsing(containsAll)
- *     // Every other assertion using containsAll needs to also specify the pairing logic.
- *     .pairingMismatchesWhen { warning, fragments -> fragments.any { it in warning } }
- *     .explainingMismatchesWith { warning, fragments -> "is missing ${fragments.filterNot { it in warning }}" }
- *     .containsExactly(expectedFragments)
+ *     .comparingElementsUsing(containsAllSubstrings)
+ *     // Every other assertion using containsAllSubstrings needs to also specify the pairing logic.
+ *     .pairingMismatchesWhen { text, substrings -> substrings.any { it in text } }
+ *     .explainingMismatchesWith { text, substrings -> "is missing ${substrings.filterNot { it in text }}" }
+ *     .containsExactly(expectedSubstrings)
  *
  * // With a PairingCorrespondence
- * val containsAll = PairingCorrespondence(
- *     Correspondence<String, List<String>>("contains every string in") { warning, fragments ->
- *         fragments.all { it in warning }
+ * val containsAllSubstrings = PairingCorrespondence(
+ *     Correspondence<String, List<String>>("contains every substring in") { text, substrings ->
+ *         substrings.all { it in text }
  *     },
- *     pairer = { warning, fragments -> fragments.any { it in warning } },
- *     explainer = { warning, fragments -> "is missing ${fragments.filterNot { it in warning }}" },
+ *     pairer = { text, substrings -> substrings.any { it in text } },
+ *     explainer = { text, substrings -> "is missing ${substrings.filterNot { it in text }}" },
  * )
  *
  * assertThat(warnings)
- *     .comparingElementsUsing(containsAll)
- *     .containsExactly(expectedFragments)
+ *     .comparingElementsUsing(containsAllSubstrings)
+ *     .containsExactly(expectedSubstrings)
  * ```
  *
  * @param pairer See [ElementsSubject.pairingMismatchesWhen].
