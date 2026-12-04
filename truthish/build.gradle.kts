@@ -3,6 +3,7 @@
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.ReturnValueCheckerMode
 import org.jetbrains.kotlin.gradle.plugin.LanguageSettingsBuilder
 import javax.xml.parsers.DocumentBuilderFactory
 
@@ -86,12 +87,10 @@ fun LanguageSettingsBuilder.setToVersion(version: String) {
 }
 
 kotlin {
-    compilerOptions {
-        // Assertion results are meant to be chained, so ignoring one is usually a mistake; functions whose results are
-        // fine to drop are marked with `@IgnorableReturnValue`.
-        // See also: https://kotlinlang.org/docs/unused-return-value-checker.html
-        freeCompilerArgs.add("-Xreturn-value-checker=full")
-    }
+    // Assertion results are meant to be chained, so ignoring one is usually a mistake; functions whose results are fine
+    // to drop are marked with `@IgnorableReturnValue`.
+    // See also: https://kotlinlang.org/docs/unused-return-value-checker.html
+    returnValueCheckerMode = ReturnValueCheckerMode.Full
 
     jvm {
         compilerOptions {
