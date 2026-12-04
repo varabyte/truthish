@@ -1,6 +1,9 @@
 package com.varabyte.truthish.subjects
 
 import com.varabyte.truthish.failure.Reportable
+import com.varabyte.truthish.named
+import com.varabyte.truthish.withMessage
+import com.varabyte.truthish.withStrategy
 
 /**
  * A value under test, which assertions are made against.
@@ -27,3 +30,15 @@ import com.varabyte.truthish.failure.Reportable
  */
 // `actual` is internal so that it doesn't show up at the end of every assertion chain, e.g. `assertThat(x).actual`
 open class Subject<T>(internal val actual: T) : Reportable()
+
+/**
+ * Copies [other]'s message, name and failure strategy, so this subject reports failures like it would.
+ *
+ * This pattern is useful if you are exposing a child subject from a parent subject. For example, imagine you created a
+ * custom `UserSubject` and wanted to return a child `Subject<String>` representing the user's name. You could write:
+ * ```
+ * fun hasNameThat() = Subject(user.name).derivedFrom(this).valueOf("User.name")
+ * ```
+ */
+fun <S : Subject<*>> S.derivedFrom(other: Subject<*>): S =
+    named(other.name).withMessage(other.message).withStrategy(other.strategy)

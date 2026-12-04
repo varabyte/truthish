@@ -1,11 +1,10 @@
-package com.varabyte.truthish.failure
+package com.varabyte.truthish
 
-import com.varabyte.truthish.assertThat
-import com.varabyte.truthish.assertThrows
 import com.varabyte.truthish.assertions.*
+import com.varabyte.truthish.failure.assertSubstrings
 import kotlin.test.Test
 
-class ReportableTest {
+class ModifiersTest {
     class Stub
 
     @Test

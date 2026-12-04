@@ -1,11 +1,11 @@
 package com.varabyte.truthish.assertions
 
 import com.varabyte.truthish.failure.SkipStrategy
-import com.varabyte.truthish.failure.derivedFrom
 import com.varabyte.truthish.failure.findSimpleName
-import com.varabyte.truthish.failure.valueOf
-import com.varabyte.truthish.failure.withStrategy
 import com.varabyte.truthish.subjects.Subject
+import com.varabyte.truthish.subjects.derivedFrom
+import com.varabyte.truthish.valueOf
+import com.varabyte.truthish.withStrategy
 
 /**
  * Returns a subject for this throwable's message, reporting a failure if it has none.

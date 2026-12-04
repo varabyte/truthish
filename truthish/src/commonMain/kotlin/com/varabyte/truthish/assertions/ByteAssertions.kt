@@ -1,7 +1,7 @@
 package com.varabyte.truthish.assertions
 
-import com.varabyte.truthish.failure.derivedFrom
 import com.varabyte.truthish.subjects.Subject
+import com.varabyte.truthish.subjects.derivedFrom
 
 // Bytes do not have their own range type (`1.toByte()..10.toByte()` is an `IntRange`), so check as an int
 /**

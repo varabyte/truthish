@@ -4,12 +4,11 @@ import com.varabyte.truthish.failure.DetailsFor
 import com.varabyte.truthish.failure.MultipleReportsError
 import com.varabyte.truthish.failure.Summaries
 import com.varabyte.truthish.failure.assertSubstrings
-import com.varabyte.truthish.failure.derivedFrom
-import com.varabyte.truthish.failure.valueOf
 import com.varabyte.truthish.assertions.*
 import com.varabyte.truthish.subjects.ElementsSubject
 import com.varabyte.truthish.subjects.KeyedSubject
 import com.varabyte.truthish.subjects.Subject
+import com.varabyte.truthish.subjects.derivedFrom
 import kotlin.test.Test
 
 class CustomSubjectTest {

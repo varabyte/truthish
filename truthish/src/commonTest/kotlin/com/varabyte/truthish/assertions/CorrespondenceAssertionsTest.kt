@@ -4,7 +4,6 @@ import com.varabyte.truthish.failure.DetailsFor
 import com.varabyte.truthish.failure.MultipleReportsError
 import com.varabyte.truthish.failure.Summaries
 import com.varabyte.truthish.failure.assertSubstrings
-import com.varabyte.truthish.failure.withMessage
 import com.varabyte.truthish.*
 import kotlin.test.Test
 
