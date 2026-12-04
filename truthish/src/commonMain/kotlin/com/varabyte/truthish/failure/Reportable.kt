@@ -50,35 +50,30 @@ abstract class Reportable {
 /**
  * Adds a name to a value, which can be useful for providing more context to a failure.
  */
-@Suppress("unused")
 @Deprecated("This function has moved. Replace your `com.varabyte.truthish.failure.named` import with `com.varabyte.truthish.named`.")
 inline fun <reified R : Reportable> R.named(name: String): R = namedImpl(name)
 
 /**
  * Adds a message that describes the assertion, which can be useful for providing more context to a failure.
  */
-@Suppress("unused")
 @Deprecated("This function has moved. Replace your `com.varabyte.truthish.failure.withMessage` import with `com.varabyte.truthish.withMessage`.")
 inline fun <reified R : Reportable> R.withMessage(message: String): R = withMessageImpl(message)
 
 /**
  * Overrides the [FailureStrategy] used by the assertion.
  */
-@Suppress("unused")
 @Deprecated("This function has moved. Replace your `com.varabyte.truthish.failure.withStrategy` import with `com.varabyte.truthish.withStrategy`.")
 inline fun <reified R : Reportable> R.withStrategy(strategy: FailureStrategy): R = withStrategyImpl(strategy)
 
 /**
  * Adds context about where a value comes from, e.g. `ParseException.message` for an exception's message.
  */
-@Suppress("unused")
 @Deprecated("This function has moved. Replace your `com.varabyte.truthish.failure.valueOf` import with `com.varabyte.truthish.valueOf`.")
 fun <R : Reportable> R.valueOf(valueOf: String): R = valueOfImpl(valueOf)
 
 /**
  * Copies [other]'s message, name and failure strategy, so this subject reports failures like it would.
  */
-@Suppress("unused")
 @Deprecated("This function has moved. Replace your `com.varabyte.truthish.failure.derivedFrom` import with `com.varabyte.truthish.subjects.derivedFrom`.")
 fun <R : Reportable> R.derivedFrom(other: Reportable): R {
     name = other.name
