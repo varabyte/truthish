@@ -276,6 +276,95 @@ class PairedAssertionsTest {
     }
 
     @Test
+    fun pairingCorrespondencesPairAndExplainMismatches() {
+        val containsAll = PairingCorrespondence(
+            Correspondence<String, List<String>>("contains every string in") { warning, fragments ->
+                fragments.all { it in warning }
+            },
+            pairer = { warning, fragments -> fragments.any { it in warning } },
+            explainer = { warning, fragments -> "is missing ${fragments.filterNot { it in warning }}" },
+        )
+        val warnings = listOf(
+            "Variant `Outlined` is not public. Suppress with `PRIVATE_VARIANT`.",
+            "Keyframes `Spin` is not public. Suppress with `KEYFRAMES_PRIVATE`.",
+        )
+        val e = assertThrows<AssertionError> {
+            assertThat(warnings)
+                .comparingElementsUsing(containsAll)
+                .containsExactly(
+                    listOf("Variant `Outlined`", "`PRIVATE_VARIANT`"),
+                    listOf("Keyframes `Spin`", "`PRIVATE_KEYFRAMES`"),
+                )
+        }
+        assertThat(e.message!!).isEqualTo(
+            """
+            A collection did not contain exactly the expected element(s)
+
+            Expected exactly all elements from: [ [ "Variant `Outlined`", "`PRIVATE_VARIANT`" ], [ "Keyframes `Spin`", "`PRIVATE_KEYFRAMES`" ] ]
+            But was                           : [ "Variant `Outlined` is not public. Suppress with `PRIVATE_VARIANT`.", "Keyframes `Spin` is not public. Suppress with `KEYFRAMES_PRIVATE`." ]
+            Testing whether                   : actual value contains every string in expected value
+            Mismatch                          : expected [ "Keyframes `Spin`", "`PRIVATE_KEYFRAMES`" ]
+                                                but was  "Keyframes `Spin` is not public. Suppress with `KEYFRAMES_PRIVATE`."
+                                                → is missing [`PRIVATE_KEYFRAMES`]
+
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun pairingCorrespondencesWithoutAnExplainerStillPair() {
+        val startsWithSameLetter = PairingCorrespondence(
+            Correspondence.startsWith,
+            pairer = { actual, expected -> actual.first() == expected.first() },
+        )
+        val e = assertThrows<AssertionError> {
+            assertThat(listOf("apple", "banana"))
+                .comparingElementsUsing(startsWithSameLetter)
+                .containsExactly("app", "bean")
+        }
+        assertThat(e.message!!).isEqualTo(
+            """
+            A collection did not contain exactly the expected element(s)
+
+            Expected exactly all elements from: [ "app", "bean" ]
+            But was                           : [ "apple", "banana" ]
+            Testing whether                   : actual value starts with expected value
+            Mismatch                          : expected "bean"
+                                                but was  "banana"
+
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun pairingCorrespondenceExplainersCanBeReplaced() {
+        val startsWithSameLetter = PairingCorrespondence(
+            Correspondence.startsWith,
+            pairer = { actual, expected -> actual.first() == expected.first() },
+            explainer = { _, _ -> "default explanation" },
+        )
+        val e = assertThrows<AssertionError> {
+            assertThat(listOf("apple", "banana"))
+                .comparingElementsUsing(startsWithSameLetter)
+                .explainingMismatchesWith { _, _ -> "overridden explanation" }
+                .containsExactly("app", "bean")
+        }
+        assertThat(e.message!!).isEqualTo(
+            """
+            A collection did not contain exactly the expected element(s)
+
+            Expected exactly all elements from: [ "app", "bean" ]
+            But was                           : [ "apple", "banana" ]
+            Testing whether                   : actual value starts with expected value
+            Mismatch                          : expected "bean"
+                                                but was  "banana"
+                                                → overridden explanation
+
+            """.trimIndent()
+        )
+    }
+
+    @Test
     fun elementsThatMayNotBeLeftOverAreNeverPaired() {
         // "ab" can match "a" or "b", so one of them is only possibly missing, and is never paired
         val e = assertThrows<AssertionError> {

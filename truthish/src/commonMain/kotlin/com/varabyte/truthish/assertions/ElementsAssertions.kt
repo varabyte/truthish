@@ -1,6 +1,7 @@
 package com.varabyte.truthish.assertions
 
 import com.varabyte.truthish.Correspondence
+import com.varabyte.truthish.PairingCorrespondence
 import com.varabyte.truthish.failure.Details
 import com.varabyte.truthish.failure.DetailsFor
 import com.varabyte.truthish.failure.Report
@@ -105,6 +106,37 @@ fun <C, T, E> ElementsSubject<C, T>.comparingElementsUsing(
     description: String,
     predicate: (actual: T, expected: E) -> Boolean,
 ) = comparingElementsUsing(Correspondence(description, predicate))
+
+/**
+ * Like [ElementsSubject.comparingElementsUsing] with a plain [Correspondence], but for a [correspondence] with pairing
+ * information already bundled in.
+ *
+ * This lets users avoid needing to specify the pairing and explaining logic in the assertion chain.
+ *
+ * ```
+ * // With a PairingCorrespondence
+ * assertThat(warnings)
+ *     .comparingElementsUsing(pairingCorrespondence)
+ *     .containsExactly(expectedFragments)
+ *
+ * // With a plain Correspondence
+ * assertThat(warnings)
+ *     .comparingElementsUsing(correspondence)
+ *     .pairingMismatchesWhen { warning, fragments -> ... }
+ *     .explainingMismatchesWith { warning, fragments -> ... }
+ *     .containsExactly(expectedFragments)
+ * ```
+ *
+ * To replace its explainer for one assertion, call [PairedSubject.explainingMismatchesWith] on the result.
+ *
+ * @see PairingCorrespondence
+ */
+fun <C, A, E> ElementsSubject<C, A>.comparingElementsUsing(
+    correspondence: PairingCorrespondence<A, E>,
+): PairedSubject<C, A, E> {
+    val paired = comparingElementsUsing(correspondence.correspondence).pairingMismatchesWhen(correspondence.pairer)
+    return correspondence.explainer?.let { paired.explainingMismatchesWith(it) } ?: paired
+}
 
 /**
  * Pair each mismatched element with the expected element it was meant to be, so a failure shows them side by side in
